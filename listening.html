@@ -96,7 +96,7 @@
 
     <!-- Fallback Google Drive Iframe Player (Hidden by default) -->
     <div id="driveIframeContainer" class="hidden bg-slate-800 border-t border-slate-700 py-2 px-4 text-center">
-      <p class="text-xs text-slate-300 mb-1">Pemutar Cadangan Google Drive (Klik tombol Play di bawah):</p>
+      <p class="text-xs text-slate-300 mb-1">Pemutar Cadangan Google Drive (Klik tombol Play di bawah jika pemutar utama terblokir browser):</p>
       <iframe id="gdriveIframe" src="" class="mx-auto rounded-lg border border-slate-600" width="100%" height="68" style="max-width: 520px;" allow="autoplay"></iframe>
     </div>
 
@@ -661,16 +661,15 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI LINK REKAMAN GOOGLE DRIVE (GANTI ID DI BAWAH INI)
+    // 1. KONFIGURASI LINK REKAMAN GOOGLE DRIVE ANDA (SUDAH TERPASANG)
     // =========================================================================
     const GOOGLE_DRIVE_FILE_ID = "10Mj7LgCVIqz-en7jwrkl4-2Tg3YAeQV9";
 
-    // Memuat audio dari Google Drive ke pemutar utama & cadangan
     function initGoogleDriveAudio() {
       const audioEl = document.getElementById('gdriveAudioPlayer');
       const iframeEl = document.getElementById('gdriveIframe');
       
-      if (GOOGLE_DRIVE_FILE_ID && GOOGLE_DRIVE_FILE_ID !== "10Mj7LgCVIqz-en7jwrkl4-2Tg3YAeQV9") {
+      if (GOOGLE_DRIVE_FILE_ID) {
         // Direct stream link dari Google Drive
         audioEl.src = `https://docs.google.com/uc?export=download&id=${GOOGLE_DRIVE_FILE_ID}`;
         // Embed preview link sebagai fallback
@@ -697,7 +696,7 @@
     })();
 
     // =========================================================================
-    // 3. KUNCI JAWABAN RESMI (CAMBRIDGE / TEST 3 LISTENING)
+    // 3. KUNCI JAWABAN RESMI (TEST 3 LISTENING)
     // =========================================================================
     const answerKey = {
       1: ["symonds"],
@@ -782,7 +781,6 @@
       }, 100);
     }
 
-    // Tandai nomor yang sudah diisi
     document.addEventListener('input', updateAnsweredState);
     document.addEventListener('change', updateAnsweredState);
 
