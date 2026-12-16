@@ -71,15 +71,18 @@
         </div>
       </div>
 
-      <!-- Center: Google Drive Audio Player -->
-      <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 w-full md:w-auto justify-between">
-        <span class="text-xs font-semibold text-sky-400 whitespace-nowrap">🎧 Audio:</span>
-        <audio id="gdriveAudioPlayer" controls controlsList="nodownload" class="h-8 w-56 sm:w-72">
-          Browser Anda tidak mendukung pemutar audio.
-        </audio>
-        <button onclick="toggleDriveFallback()" class="text-[11px] bg-slate-700 hover:bg-slate-600 px-2 py-1 rounded text-slate-200 whitespace-nowrap" title="Gunakan pemutar cadangan jika audio utama tidak jalan">
-          Alt Player
-        </button>
+      <!-- Center: Google Drive Audio Embed Player (Support file > 25MB) -->
+      <div class="flex items-center gap-2 bg-slate-800 px-2.5 py-1 rounded-xl border border-slate-700 w-full md:w-auto justify-between">
+        <span class="text-xs font-semibold text-sky-400 whitespace-nowrap pl-1">🎧 Audio:</span>
+        <iframe
+          src="https://drive.google.com/file/d/10Mj7LgCVIqz-en7jwrkl4-2Tg3YAeQV9/preview"
+          class="rounded-lg border-0 bg-slate-900 w-60 sm:w-80"
+          height="54"
+          allow="autoplay">
+        </iframe>
+        <a href="https://drive.google.com/file/d/10Mj7LgCVIqz-en7jwrkl4-2Tg3YAeQV9/view" target="_blank" rel="noopener noreferrer" class="text-[11px] bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded-lg text-slate-200 whitespace-nowrap" title="Buka audio di tab baru jika terblokir browser">
+          Tab Baru ↗
+        </a>
       </div>
 
       <!-- Right: Timer & Submit -->
@@ -92,12 +95,6 @@
           Selesai & Nilai
         </button>
       </div>
-    </div>
-
-    <!-- Fallback Google Drive Iframe Player (Hidden by default) -->
-    <div id="driveIframeContainer" class="hidden bg-slate-800 border-t border-slate-700 py-2 px-4 text-center">
-      <p class="text-xs text-slate-300 mb-1">Pemutar Cadangan Google Drive (Klik tombol Play di bawah jika pemutar utama terblokir browser):</p>
-      <iframe id="gdriveIframe" src="" class="mx-auto rounded-lg border border-slate-600" width="100%" height="68" style="max-width: 520px;" allow="autoplay"></iframe>
     </div>
 
     <!-- Section Switcher Tabs -->
@@ -280,7 +277,6 @@
 
     <!-- ==================== SECTION 2: QUESTIONS 11-20 ==================== -->
     <section id="section-2" class="hidden space-y-6">
-      <!-- Questions 11-14 -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
         <div class="border-b border-slate-200 pb-3 mb-5">
           <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Section 2 • Questions 11–20</span>
@@ -289,7 +285,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-          <!-- Q11 -->
           <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
             <p class="font-bold text-slate-900 mb-3"><span class="text-blue-800 mr-1">11</span> The next event at the hotel will be a <span id="fb-11" class="text-xs font-bold ml-2"></span></p>
             <div class="space-y-2">
@@ -299,7 +294,6 @@
             </div>
           </div>
 
-          <!-- Q12 -->
           <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
             <p class="font-bold text-slate-900 mb-3"><span class="text-blue-800 mr-1">12</span> The number of guests will be <span id="fb-12" class="text-xs font-bold ml-2"></span></p>
             <div class="space-y-2">
@@ -309,7 +303,6 @@
             </div>
           </div>
 
-          <!-- Q13 -->
           <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
             <p class="font-bold text-slate-900 mb-3"><span class="text-blue-800 mr-1">13</span> Guests will start arriving at <span id="fb-13" class="text-xs font-bold ml-2"></span></p>
             <div class="space-y-2">
@@ -319,7 +312,6 @@
             </div>
           </div>
 
-          <!-- Q14 -->
           <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
             <p class="font-bold text-slate-900 mb-3"><span class="text-blue-800 mr-1">14</span> The entertainment will be a <span id="fb-14" class="text-xs font-bold ml-2"></span></p>
             <div class="space-y-2">
@@ -331,7 +323,6 @@
         </div>
       </div>
 
-      <!-- Questions 15-17 -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
         <div class="border-b border-slate-200 pb-3 mb-5">
           <h2 class="text-lg font-bold text-slate-900">Questions 15–17</h2>
@@ -384,7 +375,6 @@
         </div>
       </div>
 
-      <!-- Questions 18-20 -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
         <div class="border-b border-slate-200 pb-3 mb-5">
           <h2 class="text-lg font-bold text-slate-900">Questions 18–20</h2>
@@ -417,7 +407,6 @@
 
     <!-- ==================== SECTION 3: QUESTIONS 21-30 ==================== -->
     <section id="section-3" class="hidden space-y-6">
-      <!-- Questions 21-25 Flowchart -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
         <div class="border-b border-slate-200 pb-3 mb-5">
           <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Section 3 • Questions 21–30</span>
@@ -427,9 +416,7 @@
 
         <h3 class="text-center font-bold text-slate-900 text-base mb-5">Paper Production and Recycling</h3>
 
-        <!-- Interactive Flowchart Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-center text-sm bg-slate-50 p-5 rounded-xl border border-slate-300">
-          
           <!-- Left Column: Production -->
           <div class="space-y-3 border-2 border-dashed border-sky-300 bg-white p-4 rounded-xl">
             <div class="text-center font-bold text-sky-800 uppercase text-xs tracking-wider mb-2">Production Cycle</div>
@@ -497,7 +484,6 @@
             <div class="text-center text-slate-400 font-bold">&darr;</div>
             <div class="p-2.5 rounded-lg border border-slate-300 text-center font-medium">heat and pulp recycled mixture</div>
           </div>
-
         </div>
       </div>
 
@@ -554,7 +540,6 @@
 
     <!-- ==================== SECTION 4: QUESTIONS 31-40 ==================== -->
     <section id="section-4" class="hidden space-y-6">
-      <!-- Questions 31-38 -->
       <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
         <div class="border-b border-slate-200 pb-3 mb-5">
           <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Section 4 • Questions 31–40</span>
@@ -660,31 +645,7 @@
   </footer>
 
   <script>
-    // =========================================================================
-    // 1. KONFIGURASI LINK REKAMAN GOOGLE DRIVE ANDA (SUDAH TERPASANG)
-    // =========================================================================
-    const GOOGLE_DRIVE_FILE_ID = "10Mj7LgCVIqz-en7jwrkl4-2Tg3YAeQV9";
-
-    function initGoogleDriveAudio() {
-      const audioEl = document.getElementById('gdriveAudioPlayer');
-      const iframeEl = document.getElementById('gdriveIframe');
-      
-      if (GOOGLE_DRIVE_FILE_ID) {
-        // Direct stream link dari Google Drive
-        audioEl.src = `https://docs.google.com/uc?export=download&id=${GOOGLE_DRIVE_FILE_ID}`;
-        // Embed preview link sebagai fallback
-        iframeEl.src = `https://drive.google.com/file/d/${GOOGLE_DRIVE_FILE_ID}/preview`;
-      }
-    }
-
-    function toggleDriveFallback() {
-      const box = document.getElementById('driveIframeContainer');
-      box.classList.toggle('hidden');
-    }
-
-    // =========================================================================
-    // 2. PROTEKSI LOGIN SESSION
-    // =========================================================================
+    // 1. PROTEKSI LOGIN SESSION
     (function checkAuth() {
       const token = sessionStorage.getItem('ielts_auth_token');
       if (!token) {
@@ -695,9 +656,7 @@
       document.getElementById('candidateName').textContent = sessionStorage.getItem('ielts_student_name') || 'Siswa IELTS';
     })();
 
-    // =========================================================================
-    // 3. KUNCI JAWABAN RESMI (TEST 3 LISTENING)
-    // =========================================================================
+    // 2. KUNCI JAWABAN RESMI (TEST 3 LISTENING)
     const answerKey = {
       1: ["symonds"],
       2: ["1996"],
@@ -741,9 +700,7 @@
       40: ["oranges"]
     };
 
-    // =========================================================================
-    // 4. NAVIGASI SECTION & PALETTE NOMOR 1-40
-    // =========================================================================
+    // 3. NAVIGASI SECTION & PALETTE NOMOR 1-40
     let currentSection = 1;
 
     function switchSection(sec) {
@@ -801,9 +758,7 @@
       else btn.classList.remove('answered');
     }
 
-    // =========================================================================
-    // 5. TIMER 30 MENIT
-    // =========================================================================
+    // 4. TIMER 30 MENIT
     let totalSeconds = 30 * 60;
     const timerInterval = setInterval(() => {
       totalSeconds--;
@@ -817,9 +772,7 @@
       document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
     }, 1000);
 
-    // =========================================================================
-    // 6. AUTO-GRADING & KONVERSI IELTS BAND SCORE
-    // =========================================================================
+    // 5. AUTO-GRADING & KONVERSI IELTS BAND SCORE
     function convertRawToBand(score) {
       if (score >= 39) return 9.0;
       if (score >= 37) return 8.5;
@@ -884,7 +837,6 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    initGoogleDriveAudio();
     buildPalette();
   </script>
 </body>
