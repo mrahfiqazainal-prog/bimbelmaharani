@@ -3,332 +3,750 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS CBT Portal — Login & Dashboard Tes</title>
+  <title>IELTS CBT Center — Simulasi Tes & Portal Bimbel</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Library SheetJS untuk membaca file passwords.xlsx dari GitHub -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
-    .tab-active { background-color: #1e3a8a; color: #ffffff; border-color: #1e3a8a; }
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .filter-active { background-color: #1e3a8a; color: #ffffff; border-color: #1e3a8a; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== MODAL / LAYAR LOGIN PASSWORD ==================== -->
-  <div id="loginGate" class="fixed inset-0 bg-slate-900/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 border border-slate-200">
-      <div class="flex items-center gap-3 mb-5">
-        <div class="w-10 h-10 rounded-xl bg-blue-900 text-white font-bold flex items-center justify-center text-lg">
+  <!-- ==================== NAVBAR LANDING PAGE ==================== -->
+  <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-blue-900 text-white font-extrabold flex items-center justify-center text-base">
           IE
         </div>
         <div>
-          <h1 class="font-bold text-slate-900 text-lg">IELTS CBT Simulator</h1>
-          <p class="text-xs text-slate-500">Masukkan Token / Password Akses Siswa</p>
+          <span class="font-extrabold text-slate-900 text-lg tracking-tight">IELTS<span class="text-blue-800">CBT</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+            Test Center
+          </span>
         </div>
-      </div>
-
-      <form id="loginForm" onsubmit="verifyPassword(event)" class="space-y-4">
-        <div>
-          <label for="accessCode" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
-            Password Akses
-          </label>
-          <input 
-            type="password" 
-            id="accessCode" 
-            required 
-            placeholder="Contoh: IELTS2026A"
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-800 focus:border-blue-800"
-          />
-        </div>
-
-        <div id="loginError" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-200 p-3 rounded-lg">
-          Password salah atau file <code>passwords.xlsx</code> belum ditemukan di repository.
-        </div>
-
-        <button 
-          type="submit" 
-          id="loginBtn"
-          class="w-full bg-blue-900 hover:bg-blue-950 text-white font-semibold py-3 px-4 rounded-xl transition shadow-sm flex items-center justify-center gap-2"
-        >
-          <span>Masuk ke Ruang Tes CBT</span>
-        </button>
-      </form>
-
-      <p class="mt-5 text-[11px] text-slate-400 text-center">
-        Hubungi admin / tutor bimbel jika belum memiliki password ujian.
-      </p>
-    </div>
-  </div>
-
-  <!-- ==================== NAVBAR UTAMA CBT ==================== -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-blue-900 text-white font-bold flex items-center justify-center text-lg">
-          IE
-        </div>
-        <div>
-          <span class="font-bold text-slate-900 text-lg tracking-tight">IELTS<span class="text-blue-800">CBT</span></span>
-          <span class="hidden sm:inline-block ml-2 text-xs font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">Official Format</span>
-        </div>
-      </div>
+      </a>
 
       <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
-        <a href="index.html" class="text-blue-800 font-semibold">Dashboard Soal</a>
-        <a href="listening.html" class="hover:text-blue-800 transition">Listening</a>
-        <a href="reading.html" class="hover:text-blue-800 transition">Reading</a>
-        <a href="writing.html" class="hover:text-blue-800 transition">Writing</a>
-        <a href="speaking.html" class="hover:text-blue-800 transition">Speaking</a>
+        <a href="#modul-tes" class="hover:text-blue-800 transition">Modul Tes</a>
+        <a href="#keunggulan" class="hover:text-blue-800 transition">Sistem CBT</a>
+        <button onclick="openAdminModal()" class="text-amber-700 hover:text-amber-800 font-semibold transition">
+          Panel Admin
+        </button>
       </nav>
 
-      <div class="flex items-center gap-3">
-        <div class="text-right">
-          <p class="text-[11px] text-slate-400">Kandidat Terverifikasi</p>
-          <p id="studentNameDisplay" class="text-sm font-bold text-slate-800">-</p>
-        </div>
-        <button onclick="logoutStudent()" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition">
+      <div class="flex items-center gap-2.5">
+        <span id="activeStudentBadge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg">
+          <span>●</span> <span id="activeStudentName">-</span>
+        </span>
+        <button onclick="openAdminModal()" class="text-xs font-semibold px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+          Admin
+        </button>
+        <button id="headerLoginBtn" onclick="openStudentLoginModal()" class="text-xs font-bold px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-950 text-white transition shadow-sm">
+          Login Siswa
+        </button>
+        <button id="headerLogoutBtn" onclick="logoutStudent()" class="hidden text-xs font-semibold px-3 py-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 transition">
           Keluar
         </button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== WORKSPACE DASHBOARD ==================== -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    
-    <!-- Ringkasan Band Score -->
-    <section class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
-      <div class="bg-blue-900 text-white p-4 rounded-xl shadow-sm col-span-2 md:col-span-1 flex flex-col justify-between">
-        <span class="text-xs font-semibold uppercase tracking-wider text-blue-200">Overall Band</span>
-        <div class="mt-2 flex items-baseline gap-2">
-          <span id="overallBand" class="text-3xl font-bold">-</span>
-          <span class="text-xs text-blue-200">/ 9.0</span>
+  <!-- ==================== HERO LANDING SECTION ==================== -->
+  <section id="top" class="bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-900/80 border border-blue-700 text-xs font-semibold text-sky-300">
+          Computer-Delivered IELTS Simulation • Listening, Reading, Writing & Speaking
+        </div>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
+          Latihan & Simulasi Tes IELTS Terstruktur untuk Siswa Bimbel
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+          Kerjakan modul Listening, Reading, Writing, dan Speaking dengan timer simulasi, navigasi soal CBT, serta akses khusus menggunakan password siswa dan panel manajemen soal HTML untuk admin.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="openStudentLoginModal()" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-sm px-6 py-3.5 rounded-xl shadow-lg transition">
+            Login & Mulai Tes &rarr;
+          </button>
+          <a href="#modul-tes" class="bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-sm px-5 py-3.5 rounded-xl transition">
+            Lihat Daftar Tes
+          </a>
+          <button onclick="openAdminModal()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-sm px-5 py-3.5 rounded-xl transition">
+            Akses Admin (Soal HTML & Nilai)
+          </button>
         </div>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500">Listening</span>
-          <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+
+      <!-- Ringkasan Skor Kandidat Aktif -->
+      <div class="lg:col-span-5">
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-6 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/15 pb-3 mb-4">
+            <div>
+              <span class="text-[11px] uppercase tracking-wider text-sky-300 font-bold">Ringkasan Band Score</span>
+              <h2 id="heroCandidateTitle" class="text-base font-bold text-white mt-0.5">Belum Login</h2>
+            </div>
+            <div class="text-right">
+              <span class="text-[11px] text-slate-300 block">Overall</span>
+              <span id="overallBand" class="text-2xl font-extrabold text-amber-400">-</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-slate-900/70 border border-white/10 rounded-xl p-3.5">
+              <span class="text-xs text-slate-400 block">Listening</span>
+              <span id="scoreListening" class="text-xl font-bold text-sky-400">-</span>
+            </div>
+            <div class="bg-slate-900/70 border border-white/10 rounded-xl p-3.5">
+              <span class="text-xs text-slate-400 block">Reading</span>
+              <span id="scoreReading" class="text-xl font-bold text-emerald-400">-</span>
+            </div>
+            <div class="bg-slate-900/70 border border-white/10 rounded-xl p-3.5">
+              <span class="text-xs text-slate-400 block">Writing</span>
+              <span id="scoreWriting" class="text-xl font-bold text-amber-400">-</span>
+            </div>
+            <div class="bg-slate-900/70 border border-white/10 rounded-xl p-3.5">
+              <span class="text-xs text-slate-400 block">Speaking</span>
+              <span id="scoreSpeaking" class="text-xl font-bold text-purple-400">-</span>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-300 mt-4">
+            * Login menggunakan password dari <code>passwords.xlsx</code> untuk membuka akses penuh ke seluruh soal tes.
+          </p>
         </div>
-        <p id="scoreListening" class="text-2xl font-bold text-slate-800 mt-1">-</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500">Reading</span>
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-        </div>
-        <p id="scoreReading" class="text-2xl font-bold text-slate-800 mt-1">-</p>
+    </div>
+  </section>
+
+  <!-- ==================== DAFTAR MODUL TES CBT ==================== -->
+  <main id="modul-tes" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-slate-900">Paket & Modul Tes IELTS CBT</h2>
+        <p class="text-sm text-slate-600 mt-0.5">Pilih skill yang ingin dikerjakan. Jika belum login, klik tombol login terlebih dahulu.</p>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500">Writing</span>
-          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-        </div>
-        <p id="scoreWriting" class="text-2xl font-bold text-slate-800 mt-1">-</p>
+
+      <div class="flex flex-wrap items-center gap-2" id="skillFilters">
+        <button onclick="setSkillFilter('all', this)" class="filter-active px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 transition">Semua</button>
+        <button onclick="setSkillFilter('listening', this)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">Listening</button>
+        <button onclick="setSkillFilter('reading', this)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">Reading</button>
+        <button onclick="setSkillFilter('writing', this)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">Writing</button>
+        <button onclick="setSkillFilter('speaking', this)" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">Speaking</button>
       </div>
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500">Speaking</span>
-          <span class="w-2 h-2 rounded-full bg-purple-500"></span>
-        </div>
-        <p id="scoreSpeaking" class="text-2xl font-bold text-slate-800 mt-1">-</p>
+    </div>
+
+    <div id="testCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+      <!-- Rendered via JS -->
+    </div>
+
+    <!-- ==================== KEUNGGULAN SISTEM ==================== -->
+    <section id="keunggulan" class="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4 border-t border-slate-200">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">Akses Password Excel</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Kelola password siswa melalui file <code>passwords.xlsx</code> di GitHub tanpa perlu konfigurasi server rumit.</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">Input Soal Berbasis HTML</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Admin dapat menambahkan atau mengimpor soal dalam format HTML secara langsung serta mengunduh file <code>.html</code> untuk diunggah ke GitHub.</p>
+      </div>
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h3 class="font-bold text-slate-900 mb-1.5">Rekapan Nilai Siswa</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Pantau nilai Listening, Reading, Writing, Speaking, dan Overall Band siswa serta ekspor rekapan ke CSV.</p>
       </div>
     </section>
-
-    <!-- Filter Modul -->
-    <section class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-2" id="filterButtons">
-        <button onclick="filterTests('all', this)" class="tab-active px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-200 transition">Semua Modul (4)</button>
-        <button onclick="filterTests('listening', this)" class="px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Listening</button>
-        <button onclick="filterTests('reading', this)" class="px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Reading</button>
-        <button onclick="filterTests('writing', this)" class="px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Writing</button>
-        <button onclick="filterTests('speaking', this)" class="px-3.5 py-1.5 rounded-lg text-sm font-medium border border-slate-200 text-slate-600 hover:bg-slate-50 transition">Speaking</button>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <input type="text" id="searchInput" onkeyup="renderCards()" placeholder="Cari modul tes..." class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 w-full md:w-60 focus:outline-none focus:ring-2 focus:ring-blue-800" />
-      </div>
-    </section>
-
-    <!-- Daftar Paket Tes CBT -->
-    <section id="testGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-      <!-- Kartu Tes Di-render JS -->
-    </section>
-
   </main>
 
-  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
-    IELTS Computer-Based Test (CBT) System &bull; Protected Access
+  <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500">
+    IELTS CBT Simulator &bull; Bimbel IELTS Portal
   </footer>
 
-  <script>
-    // ==================== 1. SISTEM VERIFIKASI PASSWORD EXCEL ====================
-    async function verifyPassword(e) {
-      e.preventDefault();
-      const inputPass = document.getElementById('accessCode').value.trim();
-      const errorBox = document.getElementById('loginError');
-      const btn = document.getElementById('loginBtn');
+  <!-- ==================== MODAL 1: LOGIN SISWA ==================== -->
+  <div id="studentLoginModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 relative">
+      <button onclick="closeStudentLoginModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      <h2 class="text-lg font-extrabold text-slate-900">Login Siswa CBT</h2>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Masukkan password yang terdaftar di <code>passwords.xlsx</code>.</p>
 
-      errorBox.classList.add('hidden');
+      <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Siswa</label>
+          <input type="password" id="studentPasswordInput" required placeholder="Contoh: IELTS2026A" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-800" />
+        </div>
+
+        <div id="studentLoginError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 p-3 rounded-lg"></div>
+
+        <button type="submit" id="studentLoginSubmitBtn" class="w-full bg-blue-900 hover:bg-blue-950 text-white font-bold text-sm py-3 rounded-xl transition">
+          Masuk & Buka Tes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: PANEL ADMIN (AUTH + INPUT HTML + REKAP NILAI) ==================== -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full border border-slate-200 overflow-hidden my-auto">
+      
+      <!-- Admin Header -->
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Administrator Area</span>
+          <h2 class="text-lg font-extrabold">Panel Admin — Kelola Soal HTML & Rekapan Nilai</h2>
+        </div>
+        <button onclick="closeAdminModal()" class="text-slate-300 hover:text-white text-2xl leading-none font-bold">&times;</button>
+      </div>
+
+      <!-- Admin Gate (Jika belum login admin) -->
+      <div id="adminAuthBox" class="p-6 sm:p-8 max-w-md mx-auto">
+        <h3 class="text-base font-bold text-slate-900 mb-1">Verifikasi Akses Admin</h3>
+        <p class="text-xs text-slate-500 mb-4">Masukkan kode akses admin untuk menambah soal HTML dan melihat rekapan nilai siswa.</p>
+        <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+          <input type="password" id="adminPassInput" required placeholder="Password Admin (default: ADMIN2026)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p id="adminAuthError" class="hidden text-xs font-semibold text-red-600">Password admin salah.</p>
+          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold text-sm py-2.5 rounded-xl transition">
+            Buka Panel Admin
+          </button>
+        </form>
+      </div>
+
+      <!-- Admin Workspace (Setelah login admin) -->
+      <div id="adminWorkspace" class="hidden">
+        <!-- Admin Tabs -->
+        <div class="bg-slate-100 border-b border-slate-200 px-6 flex items-center justify-between flex-wrap gap-2">
+          <div class="flex gap-2 py-2">
+            <button onclick="switchAdminTab('html-input')" id="admTab-html-input" class="px-4 py-2 rounded-lg text-xs font-bold bg-blue-900 text-white">
+              1. Input / Tambah Soal HTML
+            </button>
+            <button onclick="switchAdminTab('score-recap')" id="admTab-score-recap" class="px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+              2. Rekapan Nilai Siswa
+            </button>
+          </div>
+          <button onclick="logoutAdmin()" class="text-xs font-semibold text-red-600 hover:underline py-2">
+            Kunci Panel Admin
+          </button>
+        </div>
+
+        <!-- TAB 1: INPUT SOAL BERUPA HTML -->
+        <div id="adminTab-html-input-panel" class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Judul Paket Tes</label>
+              <input type="text" id="newTestTitle" placeholder="Contoh: IELTS Listening Test 4" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Skill / Bagian</label>
+              <select id="newTestSkill" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold">
+                <option value="listening">Listening</option>
+                <option value="reading">Reading</option>
+                <option value="writing">Writing</option>
+                <option value="speaking">Speaking</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama File HTML (.html)</label>
+              <input type="text" id="newTestFilename" placeholder="Contoh: listening-test-4.html" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-slate-700">Kode / Konten HTML Soal</label>
+              <label class="text-xs font-semibold text-blue-800 cursor-pointer hover:underline">
+                + Upload File .html dari Komputer
+                <input type="file" accept=".html,.htm" onchange="loadHtmlFileToEditor(event)" class="hidden" />
+              </label>
+            </div>
+            <textarea id="newTestHtmlCode" rows="10" placeholder="Tempelkan kode HTML soal di sini atau upload file .html..." class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-800"></textarea>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button onclick="saveCustomHtmlTest()" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
+              Simpan ke Daftar Tes & Browser
+            </button>
+            <button onclick="downloadHtmlFile()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
+              Unduh File .html (Untuk Upload ke GitHub)
+            </button>
+          </div>
+
+          <!-- Daftar Soal HTML Tambahan -->
+          <div class="pt-4 border-t border-slate-200">
+            <h4 class="text-sm font-bold text-slate-900 mb-2">Soal HTML Tersimpan di Browser</h4>
+            <div id="customHtmlList" class="space-y-2 text-xs">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: REKAPAN NILAI SISWA -->
+        <div id="adminTab-score-recap-panel" class="hidden p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Rekapan Nilai Siswa</h3>
+              <p class="text-xs text-slate-500">Menampilkan hasil tes siswa yang tercatat di browser ini.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="addManualRecapRow()" class="text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white px-3.5 py-2 rounded-lg transition">
+                + Catat / Update Nilai Manual
+              </button>
+              <button onclick="exportRecapCSV()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-lg transition">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4">Nama Siswa</th>
+                  <th class="py-3 px-4">Listening</th>
+                  <th class="py-3 px-4">Reading</th>
+                  <th class="py-3 px-4">Writing</th>
+                  <th class="py-3 px-4">Speaking</th>
+                  <th class="py-3 px-4">Overall Band</th>
+                  <th class="py-3 px-4">Update Terakhir</th>
+                </tr>
+              </thead>
+              <tbody id="recapTableBody" class="divide-y divide-slate-100 bg-white">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASSCODE = "ADMIN2026";
+
+    const defaultTests = [
+      { id: 'def-l', title: 'IELTS Listening CBT — Test 3', skill: 'listening', duration: '30 Menit', file: 'listening.html', custom: false },
+      { id: 'def-r', title: 'IELTS Reading CBT — Practice', skill: 'reading', duration: '60 Menit', file: 'reading.html', custom: false },
+      { id: 'def-w', title: 'IELTS Writing CBT — Task 1 & 2', skill: 'writing', duration: '60 Menit', file: 'writing.html', custom: false },
+      { id: 'def-s', title: 'IELTS Speaking CBT — Simulator', skill: 'speaking', duration: '11–14 Menit', file: 'speaking.html', custom: false }
+    ];
+
+    let activeSkillFilter = 'all';
+
+    // ==================== LOGIN SISWA (EXCEL passwords.xlsx) ====================
+    function openStudentLoginModal() {
+      document.getElementById('studentLoginModal').classList.remove('hidden');
+      document.getElementById('studentPasswordInput').focus();
+    }
+
+    function closeStudentLoginModal() {
+      document.getElementById('studentLoginModal').classList.add('hidden');
+      document.getElementById('studentLoginError').classList.add('hidden');
+    }
+
+    async function handleStudentLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('studentPasswordInput').value.trim();
+      const errEl = document.getElementById('studentLoginError');
+      const btn = document.getElementById('studentLoginSubmitBtn');
+
+      errEl.classList.add('hidden');
       btn.disabled = true;
-      btn.innerHTML = '<span>Memeriksa Akses...</span>';
+      btn.textContent = 'Memeriksa password...';
 
       try {
-        // Mengambil file passwords.xlsx dari root repository GitHub
-        const response = await fetch('passwords.xlsx?v=' + new Date().getTime());
-        if (!response.ok) throw new Error('File passwords.xlsx tidak ditemukan');
+        const res = await fetch('passwords.xlsx?v=' + Date.now());
+        if (!res.ok) throw new Error('File passwords.xlsx tidak ditemukan');
 
-        const arrayBuffer = await response.arrayBuffer();
-        const workbook = XLSX.read(arrayBuffer, { type: 'array' });
-        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet);
+        const buf = await res.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const sheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet);
 
-        // Mencari baris dengan password yang cocok (case-sensitive)
-        const matchedUser = rows.find(row => String(row.password).trim() === inputPass);
-
-        if (matchedUser) {
-          sessionStorage.setItem('ielts_auth_token', inputPass);
-          sessionStorage.setItem('ielts_student_name', matchedUser.nama_siswa || 'Siswa IELTS');
-          unlockDashboard();
-        } else {
-          errorBox.textContent = 'Password salah. Silakan periksa kembali kode akses Anda.';
-          errorBox.classList.remove('hidden');
+        const found = rows.find(r => String(r.password || '').trim() === pass);
+        if (!found) {
+          errEl.textContent = 'Password tidak valid atau belum terdaftar di passwords.xlsx.';
+          errEl.classList.remove('hidden');
+          return;
         }
+
+        const studentName = String(found.nama_siswa || 'Siswa IELTS').trim();
+        sessionStorage.setItem('ielts_auth_token', pass);
+        sessionStorage.setItem('ielts_student_name', studentName);
+
+        syncStudentRecapFromLocalStorage(studentName);
+        closeStudentLoginModal();
+        refreshAuthUI();
       } catch (err) {
-        errorBox.textContent = 'Gagal membaca passwords.xlsx. Pastikan file passwords.xlsx sudah di-upload ke GitHub.';
-        errorBox.classList.remove('hidden');
+        errEl.textContent = 'Gagal memuat passwords.xlsx. Pastikan file sudah di-upload ke repository GitHub.';
+        errEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<span>Masuk ke Ruang Tes CBT</span>';
+        btn.textContent = 'Masuk & Buka Tes';
       }
-    }
-
-    function checkSession() {
-      const token = sessionStorage.getItem('ielts_auth_token');
-      if (token) {
-        unlockDashboard();
-      }
-    }
-
-    function unlockDashboard() {
-      document.getElementById('loginGate').classList.add('hidden');
-      const name = sessionStorage.getItem('ielts_student_name') || 'Siswa IELTS';
-      document.getElementById('studentNameDisplay').textContent = name;
-      loadScores();
     }
 
     function logoutStudent() {
       sessionStorage.removeItem('ielts_auth_token');
       sessionStorage.removeItem('ielts_student_name');
-      location.reload();
+      refreshAuthUI();
     }
 
-    // ==================== 2. KATALOG MODUL TES CBT ====================
-    const testCatalog = [
-      {
-        id: 'cbt-listening-01',
-        title: 'IELTS Academic CBT — Listening Test',
-        skill: 'listening',
-        skillLabel: 'Listening CBT',
-        duration: '30 Menit',
-        questions: '4 Parts • Audio Player + Auto-Grading',
-        badgeColor: 'bg-sky-100 text-sky-800',
-        file: 'listening.html'
-      },
-      {
-        id: 'cbt-reading-01',
-        title: 'IELTS Academic CBT — Reading Test',
-        skill: 'reading',
-        skillLabel: 'Reading CBT',
-        duration: '60 Menit',
-        questions: '3 Passages • Split-Screen + Highlight Text',
-        badgeColor: 'bg-emerald-100 text-emerald-800',
-        file: 'reading.html'
-      },
-      {
-        id: 'cbt-writing-01',
-        title: 'IELTS Academic CBT — Writing Test',
-        skill: 'writing',
-        skillLabel: 'Writing CBT',
-        duration: '60 Menit',
-        questions: 'Task 1 & Task 2 • Live Word Counter + Unduh Jawaban',
-        badgeColor: 'bg-amber-100 text-amber-800',
-        file: 'writing.html'
-      },
-      {
-        id: 'cbt-speaking-01',
-        title: 'IELTS Speaking CBT — Simulator',
-        skill: 'speaking',
-        skillLabel: 'Speaking CBT',
-        duration: '11–14 Menit',
-        questions: 'Part 1, Part 2 Cue Card & Part 3 • Audio Recorder',
-        badgeColor: 'bg-purple-100 text-purple-800',
-        file: 'speaking.html'
+    function refreshAuthUI() {
+      const token = sessionStorage.getItem('ielts_auth_token');
+      const name = sessionStorage.getItem('ielts_student_name');
+
+      const loginBtn = document.getElementById('headerLoginBtn');
+      const logoutBtn = document.getElementById('headerLogoutBtn');
+      const badge = document.getElementById('activeStudentBadge');
+      const heroTitle = document.getElementById('heroCandidateTitle');
+
+      if (token && name) {
+        loginBtn.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+        badge.classList.remove('hidden');
+        document.getElementById('activeStudentName').textContent = name;
+        heroTitle.textContent = name;
+        syncStudentRecapFromLocalStorage(name);
+      } else {
+        loginBtn.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+        badge.classList.add('hidden');
+        heroTitle.textContent = 'Belum Login';
       }
-    ];
 
-    let activeSkill = 'all';
-
-    function filterTests(skill, btn) {
-      activeSkill = skill;
-      document.querySelectorAll('#filterButtons button').forEach(b => {
-        b.classList.remove('tab-active');
-        b.classList.add('text-slate-600');
-      });
-      btn.classList.add('tab-active');
-      btn.classList.remove('text-slate-600');
-      renderCards();
+      loadScoresDisplay();
+      renderTestCards();
     }
 
-    function renderCards() {
-      const grid = document.getElementById('testGrid');
-      const search = document.getElementById('searchInput').value.toLowerCase();
-
-      const filtered = testCatalog.filter(item => {
-        const matchSkill = activeSkill === 'all' || item.skill === activeSkill;
-        const matchSearch = item.title.toLowerCase().includes(search) || item.skillLabel.toLowerCase().includes(search);
-        return matchSkill && matchSearch;
+    // ==================== KARTU MODUL TES ====================
+    function setSkillFilter(skill, btn) {
+      activeSkillFilter = skill;
+      document.querySelectorAll('#skillFilters button').forEach(b => {
+        b.classList.remove('filter-active');
+        b.classList.add('bg-white', 'text-slate-700');
       });
+      btn.classList.add('filter-active');
+      btn.classList.remove('bg-white', 'text-slate-700');
+      renderTestCards();
+    }
 
-      grid.innerHTML = filtered.map(test => `
-        <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md hover:border-blue-400 transition flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-md ${test.badgeColor}">${test.skillLabel}</span>
-              <span class="text-xs font-semibold text-slate-500">⏱️ ${test.duration}</span>
+    function getCustomTests() {
+      try {
+        return JSON.parse(localStorage.getItem('ielts_custom_html_tests') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function renderTestCards() {
+      const container = document.getElementById('testCardsContainer');
+      const isLoggedIn = !!sessionStorage.getItem('ielts_auth_token');
+      const allTests = [...defaultTests, ...getCustomTests()];
+      const filtered = activeSkillFilter === 'all' ? allTests : allTests.filter(t => t.skill === activeSkillFilter);
+
+      const badgeColors = {
+        listening: 'bg-sky-100 text-sky-800',
+        reading: 'bg-emerald-100 text-emerald-800',
+        writing: 'bg-amber-100 text-amber-800',
+        speaking: 'bg-purple-100 text-purple-800'
+      };
+
+      container.innerHTML = filtered.map(test => {
+        const color = badgeColors[test.skill] || 'bg-slate-100 text-slate-800';
+        const actionBtn = isLoggedIn
+          ? `<a href="${test.file}" class="w-full inline-block text-center bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition">Buka Tes &rarr;</a>`
+          : `<button onclick="openStudentLoginModal()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm py-2.5 px-4 rounded-xl transition">Login untuk Akses Tes</button>`;
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="text-[11px] font-bold uppercase px-2.5 py-1 rounded-md ${color}">${test.skill}</span>
+                <span class="text-xs font-semibold text-slate-500">${test.duration || 'CBT Mode'}</span>
+              </div>
+              <h3 class="font-bold text-slate-900 text-base mb-1">${test.title}</h3>
+              <p class="text-xs text-slate-500 font-mono mb-5">${test.file}${test.custom ? ' • Custom HTML' : ''}</p>
             </div>
-            <h3 class="font-bold text-slate-900 text-lg mb-2">${test.title}</h3>
-            <p class="text-xs text-slate-600 mb-6">${test.questions}</p>
+            ${actionBtn}
           </div>
-          <a href="${test.file}" class="w-full text-center bg-blue-900 hover:bg-blue-950 text-white font-semibold text-sm py-3 px-4 rounded-lg transition">
-            Mulai Modul CBT &rarr;
-          </a>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
-    function loadScores() {
+    // ==================== SKOR & REKAPAN NILAI SISWA ====================
+    function loadScoresDisplay() {
       const l = parseFloat(localStorage.getItem('ielts_score_listening'));
       const r = parseFloat(localStorage.getItem('ielts_score_reading'));
       const w = parseFloat(localStorage.getItem('ielts_score_writing'));
       const s = parseFloat(localStorage.getItem('ielts_score_speaking'));
 
-      if (!isNaN(l)) document.getElementById('scoreListening').textContent = l.toFixed(1);
-      if (!isNaN(r)) document.getElementById('scoreReading').textContent = r.toFixed(1);
-      if (!isNaN(w)) document.getElementById('scoreWriting').textContent = w.toFixed(1);
-      if (!isNaN(s)) document.getElementById('scoreSpeaking').textContent = s.toFixed(1);
+      document.getElementById('scoreListening').textContent = isNaN(l) ? '-' : l.toFixed(1);
+      document.getElementById('scoreReading').textContent = isNaN(r) ? '-' : r.toFixed(1);
+      document.getElementById('scoreWriting').textContent = isNaN(w) ? '-' : w.toFixed(1);
+      document.getElementById('scoreSpeaking').textContent = isNaN(s) ? '-' : s.toFixed(1);
 
-      const valid = [l, r, w, s].filter(v => !isNaN(v));
-      if (valid.length > 0) {
-        const avg = valid.reduce((a, b) => a + b, 0) / valid.length;
-        const roundedBand = (Math.round(avg * 2) / 2).toFixed(1);
-        document.getElementById('overallBand').textContent = roundedBand;
+      const vals = [l, r, w, s].filter(v => !isNaN(v));
+      if (vals.length > 0) {
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        document.getElementById('overallBand').textContent = (Math.round(avg * 2) / 2).toFixed(1);
+      } else {
+        document.getElementById('overallBand').textContent = '-';
       }
     }
 
-    checkSession();
-    renderCards();
+    function getScoreRecap() {
+      try {
+        return JSON.parse(localStorage.getItem('ielts_score_recap') || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveScoreRecap(list) {
+      localStorage.setItem('ielts_score_recap', JSON.stringify(list));
+    }
+
+    function calcOverall(l, r, w, s) {
+      const arr = [l, r, w, s].map(Number).filter(n => !isNaN(n) && n > 0);
+      if (arr.length === 0) return '-';
+      const avg = arr.reduce((a, b) => a + b, 0) / arr.length;
+      return (Math.round(avg * 2) / 2).toFixed(1);
+    }
+
+    function syncStudentRecapFromLocalStorage(studentName) {
+      const l = localStorage.getItem('ielts_score_listening') || '';
+      const r = localStorage.getItem('ielts_score_reading') || '';
+      const w = localStorage.getItem('ielts_score_writing') || '';
+      const s = localStorage.getItem('ielts_score_speaking') || '';
+      if (!l && !r && !w && !s) return;
+
+      const recap = getScoreRecap();
+      const idx = recap.findIndex(item => item.nama.toLowerCase() === studentName.toLowerCase());
+      const entry = {
+        nama: studentName,
+        listening: l ? parseFloat(l).toFixed(1) : '-',
+        reading: r ? parseFloat(r).toFixed(1) : '-',
+        writing: w ? parseFloat(w).toFixed(1) : '-',
+        speaking: s ? parseFloat(s).toFixed(1) : '-',
+        overall: calcOverall(l, r, w, s),
+        updatedAt: new Date().toLocaleString('id-ID')
+      };
+
+      if (idx >= 0) recap[idx] = entry;
+      else recap.push(entry);
+      saveScoreRecap(recap);
+    }
+
+    function renderRecapTable() {
+      const tbody = document.getElementById('recapTableBody');
+      const recap = getScoreRecap();
+
+      if (recap.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-slate-400">Belum ada data nilai siswa yang tercatat.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = recap.map(row => `
+        <tr>
+          <td class="py-3 px-4 font-bold text-slate-900">${row.nama}</td>
+          <td class="py-3 px-4">${row.listening}</td>
+          <td class="py-3 px-4">${row.reading}</td>
+          <td class="py-3 px-4">${row.writing}</td>
+          <td class="py-3 px-4">${row.speaking}</td>
+          <td class="py-3 px-4 font-extrabold text-blue-900">${row.overall}</td>
+          <td class="py-3 px-4 text-xs text-slate-500">${row.updatedAt}</td>
+        </tr>
+      `).join('');
+    }
+
+    function addManualRecapRow() {
+      const nama = prompt('Nama siswa:');
+      if (!nama || !nama.trim()) return;
+      const l = prompt('Nilai Listening (0-9, kosongkan jika belum):', '') || '';
+      const r = prompt('Nilai Reading (0-9, kosongkan jika belum):', '') || '';
+      const w = prompt('Nilai Writing (0-9, kosongkan jika belum):', '') || '';
+      const s = prompt('Nilai Speaking (0-9, kosongkan jika belum):', '') || '';
+
+      const recap = getScoreRecap();
+      const idx = recap.findIndex(item => item.nama.toLowerCase() === nama.trim().toLowerCase());
+      const entry = {
+        nama: nama.trim(),
+        listening: l ? parseFloat(l).toFixed(1) : '-',
+        reading: r ? parseFloat(r).toFixed(1) : '-',
+        writing: w ? parseFloat(w).toFixed(1) : '-',
+        speaking: s ? parseFloat(s).toFixed(1) : '-',
+        overall: calcOverall(l, r, w, s),
+        updatedAt: new Date().toLocaleString('id-ID')
+      };
+
+      if (idx >= 0) recap[idx] = entry;
+      else recap.push(entry);
+
+      saveScoreRecap(recap);
+      renderRecapTable();
+    }
+
+    function exportRecapCSV() {
+      const recap = getScoreRecap();
+      if (recap.length === 0) {
+        alert('Tidak ada data nilai untuk di-export.');
+        return;
+      }
+      const headers = ['Nama Siswa', 'Listening', 'Reading', 'Writing', 'Speaking', 'Overall Band', 'Update Terakhir'];
+      const lines = [
+        headers.join(','),
+        ...recap.map(r => [r.nama, r.listening, r.reading, r.writing, r.speaking, r.overall, `"${r.updatedAt}"`].join(','))
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rekapan-nilai-ielts.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ==================== PANEL ADMIN (AUTH + INPUT HTML) ====================
+    function openAdminModal() {
+      document.getElementById('adminModal').classList.remove('hidden');
+      const isAdminAuth = sessionStorage.getItem('ielts_admin_auth') === '1';
+      document.getElementById('adminAuthBox').classList.toggle('hidden', isAdminAuth);
+      document.getElementById('adminWorkspace').classList.toggle('hidden', !isAdminAuth);
+      if (isAdminAuth) {
+        renderCustomHtmlList();
+        renderRecapTable();
+      }
+    }
+
+    function closeAdminModal() {
+      document.getElementById('adminModal').classList.add('hidden');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPassInput').value.trim();
+      const err = document.getElementById('adminAuthError');
+      if (input === ADMIN_PASSCODE) {
+        err.classList.add('hidden');
+        sessionStorage.setItem('ielts_admin_auth', '1');
+        document.getElementById('adminAuthBox').classList.add('hidden');
+        document.getElementById('adminWorkspace').classList.remove('hidden');
+        renderCustomHtmlList();
+        renderRecapTable();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('ielts_admin_auth');
+      document.getElementById('adminAuthBox').classList.remove('hidden');
+      document.getElementById('adminWorkspace').classList.add('hidden');
+    }
+
+    function switchAdminTab(tab) {
+      const isHtml = tab === 'html-input';
+      document.getElementById('adminTab-html-input-panel').classList.toggle('hidden', !isHtml);
+      document.getElementById('adminTab-score-recap-panel').classList.toggle('hidden', isHtml);
+
+      document.getElementById('admTab-html-input').className = isHtml
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-blue-900 text-white'
+        : 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+
+      document.getElementById('admTab-score-recap').className = !isHtml
+        ? 'px-4 py-2 rounded-lg text-xs font-bold bg-blue-900 text-white'
+        : 'px-4 py-2 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50';
+    }
+
+    function loadHtmlFileToEditor(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('newTestFilename').value = file.name;
+      if (!document.getElementById('newTestTitle').value) {
+        document.getElementById('newTestTitle').value = file.name.replace(/\.html?$/i, '');
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('newTestHtmlCode').value = reader.result;
+      };
+      reader.readAsText(file);
+    }
+
+    function saveCustomHtmlTest() {
+      const title = document.getElementById('newTestTitle').value.trim();
+      const skill = document.getElementById('newTestSkill').value;
+      let filename = document.getElementById('newTestFilename').value.trim();
+      const htmlCode = document.getElementById('newTestHtmlCode').value;
+
+      if (!title || !filename || !htmlCode.trim()) {
+        alert('Lengkapi Judul Tes, Nama File HTML, dan Kode HTML terlebih dahulu.');
+        return;
+      }
+      if (!filename.toLowerCase().endsWith('.html')) filename += '.html';
+
+      const list = getCustomTests();
+      list.push({
+        id: 'custom-' + Date.now(),
+        title,
+        skill,
+        duration: 'CBT Custom',
+        file: filename,
+        htmlCode,
+        custom: true
+      });
+      localStorage.setItem('ielts_custom_html_tests', JSON.stringify(list));
+
+      renderCustomHtmlList();
+      renderTestCards();
+      alert('Soal HTML tersimpan. Jangan lupa klik "Unduh File .html" lalu upload ke repository GitHub agar dapat diakses siswa di semua perangkat.');
+    }
+
+    function downloadHtmlFile() {
+      let filename = document.getElementById('newTestFilename').value.trim() || 'soal-ielts-baru.html';
+      if (!filename.toLowerCase().endsWith('.html')) filename += '.html';
+      const htmlCode = document.getElementById('newTestHtmlCode').value;
+      if (!htmlCode.trim()) {
+        alert('Kode HTML masih kosong.');
+        return;
+      }
+
+      const blob = new Blob([htmlCode], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function deleteCustomHtmlTest(id) {
+      const updated = getCustomTests().filter(t => t.id !== id);
+      localStorage.setItem('ielts_custom_html_tests', JSON.stringify(updated));
+      renderCustomHtmlList();
+      renderTestCards();
+    }
+
+    function renderCustomHtmlList() {
+      const container = document.getElementById('customHtmlList');
+      const list = getCustomTests();
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-slate-400">Belum ada soal HTML kustom yang ditambahkan.</p>`;
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2">
+          <div>
+            <span class="font-bold text-slate-900">${item.title}</span>
+            <span class="text-slate-500 font-mono ml-2">(${item.file} • ${item.skill})</span>
+          </div>
+          <button onclick="deleteCustomHtmlTest('${item.id}')" class="text-red-600 font-bold hover:underline">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    refreshAuthUI();
   </script>
 </body>
 </html>
