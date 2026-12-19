@@ -41,14 +41,14 @@
           <input type="password" id="studentPassInput" required autocomplete="off" placeholder="Contoh: RINA2026" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
         </div>
         <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
-        <button type="submit" id="loginSubmitBtn" class="w-full bg-blue-900 hover:bg-blue-950 text-white font-bold text-sm py-3 rounded-xl transition">
+        <button type="submit" id="loginSubmitBtn" class="w-full bg-blue-900 hover:bg-blue-950 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl transition">
           Masuk ke Daftar Soal
         </button>
       </form>
 
-      <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-        <span id="excelSourceStatus">Memeriksa data siswa...</span>
-        <button type="button" onclick="loadStudentsSource(true)" class="font-bold text-blue-900 hover:underline">Refresh</button>
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+        <span id="excelSourceStatus" class="truncate">Memeriksa data siswa...</span>
+        <button type="button" onclick="loadStudentsSource(true)" class="font-bold text-blue-900 hover:underline shrink-0">Refresh</button>
       </div>
     </div>
   </main>
@@ -63,45 +63,74 @@
     };
     let studentsPool = [];
 
+    function normalizeRow(r) {
+      const map = {};
+      Object.keys(r || {}).forEach((k) => {
+        map[String(k).trim().toLowerCase().replace(/\s+/g, "_")] = r[k];
+      });
+
+      const rawPass = map.password ?? map.pass ?? map.kode ?? "";
+      const password = typeof rawPass === "number" ? String(rawPass).trim() : String(rawPass).trim();
+
+      return {
+        password,
+        nama_siswa: String(map.nama_siswa ?? map.nama ?? map.student_name ?? "").trim(),
+        paket_akses: String(map.paket_akses ?? map.paket ?? map.package ?? "ALL").trim() || "ALL",
+        status: String(map.status ?? "Aktif").trim() || "Aktif"
+      };
+    }
+
     function readCacheStudents() {
       try {
         const raw = JSON.parse(localStorage.getItem(KEYS.EXCEL_CACHE) || "[]");
-        return Array.isArray(raw) ? raw : [];
+        if (!Array.isArray(raw)) return [];
+        return raw.map(normalizeRow).filter((r) => r.password || r.nama_siswa);
       } catch {
         return [];
       }
     }
 
-    async function loadStudentsSource(forceRepo = false) {
+    function pickBestSheet(wb) {
+      for (const name of wb.SheetNames || []) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" }).map(normalizeRow);
+        if (rows.some((r) => r.password || r.nama_siswa)) return rows;
+      }
+      return [];
+    }
+
+    async function loadStudentsSource(forceRepo = true) {
       const statusEl = document.getElementById("excelSourceStatus");
       const cached = readCacheStudents();
 
-      if (!forceRepo && cached.length) {
+      if (cached.length) {
         studentsPool = cached;
-        statusEl.textContent = `${cached.length} akun (cache lokal)`;
+        if (statusEl) statusEl.textContent = `${cached.length} akun (cache lokal, sinkron...)`;
       }
 
       try {
-        const res = await fetch("passwords.xlsx?v=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("no repo excel");
+        const cb = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const res = await fetch(`passwords.xlsx?cb=${cb}`, {
+          cache: "no-store",
+          headers: { "Pragma": "no-cache", "Cache-Control": "no-cache" }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
         const buf = await res.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
-        const sheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(sheet).map(r => ({
-          password: String(r.password || "").trim(),
-          nama_siswa: String(r.nama_siswa || r.nama || "").trim(),
-          paket_akses: String(r.paket_akses || "ALL").trim(),
-          status: String(r.status || "Aktif").trim()
-        })).filter(r => r.password || r.nama_siswa);
+        const rows = pickBestSheet(wb).filter((r) => r.password || r.nama_siswa);
 
         if (rows.length) {
           studentsPool = rows;
           try { localStorage.setItem(KEYS.EXCEL_CACHE, JSON.stringify(rows)); } catch {}
-          statusEl.textContent = `${rows.length} akun (passwords.xlsx)`;
+          if (statusEl) statusEl.textContent = `${rows.length} akun (passwords.xlsx terbaru)`;
+        } else if (!studentsPool.length && statusEl) {
+          statusEl.textContent = "passwords.xlsx kosong atau format kolom tidak sesuai";
         }
       } catch {
-        if (!studentsPool.length) {
-          statusEl.textContent = "Menunggu passwords.xlsx / cache admin";
+        if (!studentsPool.length && statusEl) {
+          statusEl.textContent = "Gagal memuat passwords.xlsx (cek path/deploy)";
+        } else if (statusEl && forceRepo) {
+          statusEl.textContent = `${studentsPool.length} akun (fallback cache lokal)`;
         }
       }
     }
@@ -109,41 +138,52 @@
     function normalizePkgList(pkgStr) {
       const raw = String(pkgStr || "ALL").toUpperCase();
       if (raw.includes("ALL")) return ["listening", "reading", "writing", "speaking", "combine"];
-      return raw.split(/[,|\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+      return raw.split(/[,|\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
     }
 
     document.getElementById("studentLoginForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginSubmitBtn");
       const pass = document.getElementById("studentPassInput").value.trim();
 
-      if (!studentsPool.length) await loadStudentsSource(true);
+      errEl.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
 
-      const found = studentsPool.find(s => String(s.password || "").trim() === pass);
-      if (!found) {
-        errEl.textContent = "Password tidak ditemukan di daftar siswa.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      if (String(found.status || "Aktif").toLowerCase() !== "aktif") {
-        errEl.textContent = "Akun sedang nonaktif. Hubungi pengajar.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      const allowed = normalizePkgList(found.paket_akses);
       try {
-        sessionStorage.setItem("ielts_auth_token", found.password);
-        sessionStorage.setItem("ielts_student_name", found.nama_siswa || "Siswa");
-        sessionStorage.setItem("ielts_student_package", found.paket_akses || "ALL");
-        sessionStorage.setItem("ielts_student_allowed_skills", JSON.stringify(allowed));
-      } catch {}
+        // Selalu tarik ulang passwords.xlsx saat login agar siswa baru di GitHub terbaca
+        await loadStudentsSource(true);
 
-      window.location.href = "dashboard.html";
+        const found = studentsPool.find((s) => String(s.password || "").trim() === pass);
+        if (!found) {
+          errEl.textContent = "Password tidak ditemukan di passwords.xlsx terbaru.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        if (String(found.status || "Aktif").toLowerCase() !== "aktif") {
+          errEl.textContent = "Akun sedang nonaktif. Hubungi pengajar.";
+          errEl.classList.remove("hidden");
+          return;
+        }
+
+        const allowed = normalizePkgList(found.paket_akses);
+        try {
+          sessionStorage.setItem("ielts_auth_token", found.password);
+          sessionStorage.setItem("ielts_student_name", found.nama_siswa || "Siswa");
+          sessionStorage.setItem("ielts_student_package", found.paket_akses || "ALL");
+          sessionStorage.setItem("ielts_student_allowed_skills", JSON.stringify(allowed));
+        } catch {}
+
+        window.location.href = "dashboard.html";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Daftar Soal";
+      }
     });
 
-    loadStudentsSource(false);
+    loadStudentsSource(true);
   </script>
 </body>
 </html>
