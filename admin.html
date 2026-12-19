@@ -96,16 +96,19 @@
     <!-- Tab 2: Siswa & Token GitHub -->
     <section id="tab-students" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
       <h2 class="text-lg font-extrabold">Siswa &amp; Konfigurasi Token GitHub</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs bg-blue-50 p-4 rounded-xl border border-blue-200">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 text-xs bg-blue-50 p-4 rounded-xl border border-blue-200">
         <input type="text" id="ghOwner" placeholder="Username GitHub" class="px-3 py-2 rounded-lg border border-blue-200 bg-white" />
         <input type="text" id="ghRepo" placeholder="Nama Repo" class="px-3 py-2 rounded-lg border border-blue-200 bg-white" />
-        <input type="text" id="ghPath" value="passwords.xlsx" class="px-3 py-2 rounded-lg border border-blue-200 bg-white font-mono" />
+        <input type="text" id="ghBranch" value="main" placeholder="Branch (main)" class="px-3 py-2 rounded-lg border border-blue-200 bg-white font-mono" />
+        <input type="text" id="ghPath" value="passwords.xlsx" placeholder="passwords.xlsx" class="px-3 py-2 rounded-lg border border-blue-200 bg-white font-mono" />
         <input type="password" id="ghToken" placeholder="Token (github_pat_...)" class="px-3 py-2 rounded-lg border border-blue-200 bg-white font-mono" />
-        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2 pt-1">
-          <button type="button" onclick="pushExcelGitHub()" class="bg-blue-900 text-white font-bold px-4 py-2 rounded-lg">Push passwords.xlsx ke GitHub</button>
+        <div class="sm:col-span-2 lg:col-span-5 flex flex-wrap gap-2 pt-1">
+          <button type="button" id="btnPushExcel" onclick="pushExcelGitHub()" class="bg-blue-900 hover:bg-blue-950 text-white font-bold px-4 py-2 rounded-lg">Push passwords.xlsx ke GitHub</button>
+          <button type="button" onclick="pullExcelGitHub()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-3 py-2 rounded-lg">Tarik Ulang dari GitHub</button>
           <button type="button" onclick="clearGhToken()" class="bg-white text-red-700 border border-red-200 font-bold px-3 py-2 rounded-lg">Hapus Token</button>
           <button type="button" onclick="downloadExcel()" class="bg-emerald-600 text-white font-bold px-3 py-2 rounded-lg">Unduh passwords.xlsx</button>
         </div>
+        <p id="ghStatus" class="sm:col-span-2 lg:col-span-5 text-xs font-semibold text-slate-600"></p>
       </div>
 
       <form onsubmit="addStudent(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -149,6 +152,15 @@
 
     const readJ = (k, f = []) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(f)); } catch { return f; } };
     const writeJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+
+    function bytesToBase64(uint8) {
+      let bin = "";
+      const step = 0x8000;
+      for (let i = 0; i < uint8.length; i += step) {
+        bin += String.fromCharCode.apply(null, uint8.subarray(i, i + step));
+      }
+      return btoa(bin);
+    }
 
     function resetAdminPass() {
       try { localStorage.removeItem(KEYS.PASS); } catch {}
@@ -219,8 +231,7 @@
     }
 
     function deleteBundle(id) {
-      const next = readJ(KEYS.BUNDLES, []).filter(b => b.id !== id);
-      writeJ(KEYS.BUNDLES, next);
+      writeJ(KEYS.BUNDLES, readJ(KEYS.BUNDLES, []).filter(b => b.id !== id));
       renderBundles();
     }
 
@@ -261,10 +272,11 @@
     function getGh() {
       const owner = document.getElementById("ghOwner").value.trim();
       const repo = document.getElementById("ghRepo").value.trim();
+      const branch = (document.getElementById("ghBranch").value || "main").trim();
       const token = document.getElementById("ghToken").value.trim();
-      const path = document.getElementById("ghPath").value.trim() || "passwords.xlsx";
+      const path = (document.getElementById("ghPath").value || "passwords.xlsx").trim().replace(/^\/+/, "");
       if (!owner || !repo || !token) return null;
-      return { owner, repo, token, path };
+      return { owner, repo, branch, token, path };
     }
 
     function clearGhToken() {
@@ -272,16 +284,27 @@
       delete g.token;
       writeJ(KEYS.GH, g);
       document.getElementById("ghToken").value = "";
+      document.getElementById("ghStatus").textContent = "Token dihapus dari browser.";
     }
 
-    async function ghPut(owner, repo, token, path, b64, msg) {
-      const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-      const headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" };
-      const ex = await fetch(url, { headers }).then(r => r.ok ? r.json() : null);
-      const body = { message: msg, content: b64 };
-      if (ex?.sha) body.sha = ex.sha;
-      const res = await fetch(url, { method: "PUT", headers, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    async function ghPut(owner, repo, branch, token, path, b64, msg) {
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+      const metaUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}?ref=${encodeURIComponent(branch)}`;
+      const metaRes = await fetch(metaUrl, { headers, cache: "no-store" });
+      const existing = metaRes.ok ? await metaRes.json() : null;
+
+      const body = { message: msg, content: b64, branch };
+      if (existing?.sha) body.sha = existing.sha;
+
+      const putUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
+      const res = await fetch(putUrl, { method: "PUT", headers, body: JSON.stringify(body) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+      return data;
     }
 
     async function pushTestToGitHub() {
@@ -289,30 +312,83 @@
       if (!g) return alert("Isi Username, Repo, dan Token di tab Siswa & Token GitHub.");
       const skill = document.getElementById("testSkill").value;
       const title = document.getElementById("testTitle").value.trim() || skill;
-      const file = document.getElementById("testFilePath").value.trim() || `tests/${skill}1.html`;
+      const file = (document.getElementById("testFilePath").value.trim() || `tests/${skill}1.html`).replace(/^\/+/, "");
       const htmlCode = document.getElementById("testHtmlContent").value;
       writeJ(KEYS.GH, g);
-      const b64 = btoa(unescape(encodeURIComponent(htmlCode)));
-      await ghPut(g.owner, g.repo, g.token, file, b64, `Add ${file}`);
+      const b64 = bytesToBase64(new TextEncoder().encode(htmlCode));
+      await ghPut(g.owner, g.repo, g.branch, g.token, file, b64, `Add ${file}`);
       const manifest = readJ(KEYS.MANIFEST, []).filter(m => m.file !== file);
       manifest.push({ id: "t-" + Date.now(), title, skill, file });
       writeJ(KEYS.MANIFEST, manifest);
-      await ghPut(g.owner, g.repo, g.token, "tests-manifest.json", btoa(unescape(encodeURIComponent(JSON.stringify(manifest, null, 2)))), "Update tests-manifest.json");
-      document.getElementById("testStatus").textContent = `Push sukses: ${file} & tests-manifest.json`;
+      await ghPut(g.owner, g.repo, g.branch, g.token, "tests-manifest.json", bytesToBase64(new TextEncoder().encode(JSON.stringify(manifest, null, 2))), "Update tests-manifest.json");
+      document.getElementById("testStatus").textContent = `Push sukses: ${file} & tests-manifest.json (${g.branch})`;
     }
 
     async function pushExcelGitHub() {
       const g = getGh();
-      if (!g) return alert("Isi Username, Repo, dan Token.");
+      const statusEl = document.getElementById("ghStatus");
+      const btn = document.getElementById("btnPushExcel");
+      if (!g) {
+        statusEl.textContent = "Lengkapi Username GitHub, Repo, dan Token.";
+        statusEl.className = "sm:col-span-2 lg:col-span-5 text-xs font-semibold text-red-600";
+        return;
+      }
+      if (!students.length) {
+        statusEl.textContent = "Daftar siswa kosong; tambah siswa terlebih dahulu.";
+        statusEl.className = "sm:col-span-2 lg:col-span-5 text-xs font-semibold text-red-600";
+        return;
+      }
+
       writeJ(KEYS.GH, g);
-      const ws = XLSX.utils.json_to_sheet(students);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
-      const bytes = new Uint8Array(XLSX.write(wb, { bookType: "xlsx", type: "array" }));
-      let bin = "";
-      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-      await ghPut(g.owner, g.repo, g.token, g.path, btoa(bin), "Update passwords.xlsx");
-      alert("passwords.xlsx berhasil di-push ke GitHub.");
+      btn.disabled = true;
+      statusEl.textContent = `Mengirim ${students.length} siswa ke ${g.owner}/${g.repo}@${g.branch}:${g.path}...`;
+      statusEl.className = "sm:col-span-2 lg:col-span-5 text-xs font-semibold text-blue-900";
+
+      try {
+        const ws = XLSX.utils.json_to_sheet(students);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+        const bytes = new Uint8Array(XLSX.write(wb, { bookType: "xlsx", type: "array" }));
+        const out = await ghPut(g.owner, g.repo, g.branch, g.token, g.path, bytesToBase64(bytes), `Update ${g.path} (${students.length} siswa)`);
+        const shaShort = (out.commit?.sha || "").slice(0, 7);
+        statusEl.textContent = `Berhasil tersimpan di ${g.path} (branch ${g.branch}, commit ${shaShort}).`;
+        statusEl.className = "sm:col-span-2 lg:col-span-5 text-xs font-semibold text-emerald-700";
+      } catch (err) {
+        statusEl.textContent = `Gagal push: ${err.message}`;
+        statusEl.className = "sm:col-span-2 lg:col-span-5 text-xs font-semibold text-red-600";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function pullExcelGitHub() {
+      const g = getGh();
+      const statusEl = document.getElementById("ghStatus");
+      if (!g) return alert("Isi Username, Repo, dan Token dulu.");
+      try {
+        const url = `https://api.github.com/repos/${g.owner}/${g.repo}/contents/${g.path}?ref=${encodeURIComponent(g.branch)}`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${g.token}`, Accept: "application/vnd.github+json" }, cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const bin = atob((data.content || "").replace(/\n/g, ""));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const wb = XLSX.read(bytes.buffer, { type: "array" });
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+        students = rows.map(r => ({
+          nama_siswa: String(r.nama_siswa || r.nama || "").trim(),
+          password: String(r.password || "").trim(),
+          paket_akses: String(r.paket_akses || "ALL").trim(),
+          status: String(r.status || "Aktif").trim()
+        })).filter(r => r.password || r.nama_siswa);
+        writeJ(KEYS.STU, students);
+        renderStudents();
+        statusEl.textContent = `Tarik ulang sukses: ${students.length} siswa dari GitHub.`;
+        statusEl.className = "sm:col-span-2 lg:col-span-5 text-xs font-semibold text-emerald-700";
+      } catch (err) {
+        statusEl.textContent = `Gagal tarik ulang: ${err.message}`;
+        statusEl.className = "sm:col-span-2 lg:col-span-5 text-xs font-semibold text-red-600";
+      }
     }
 
     function downloadExcel() {
@@ -351,6 +427,19 @@
       `).join("") || `<p class="text-slate-400">Belum ada nilai.</p>`;
     }
 
+    function hydrateAdminState() {
+      const gh = readJ(KEYS.GH, {});
+      document.getElementById("ghOwner").value = gh.owner || "";
+      document.getElementById("ghRepo").value = gh.repo || "";
+      document.getElementById("ghBranch").value = gh.branch || "main";
+      document.getElementById("ghPath").value = gh.path || "passwords.xlsx";
+      document.getElementById("ghToken").value = gh.token || "";
+      students = readJ(KEYS.STU, []);
+      renderStudents();
+      renderBundles();
+      renderScores();
+    }
+
     document.getElementById("adminGateForm").addEventListener("submit", function (e) {
       e.preventDefault();
       const val = document.getElementById("adminPassInput").value.trim();
@@ -359,15 +448,7 @@
       if (val === ADMIN_PASS || (saved && val === saved)) {
         try { sessionStorage.setItem("ielts_admin_auth", "1"); } catch {}
         document.getElementById("adminGate").classList.add("hidden");
-        const gh = readJ(KEYS.GH, {});
-        document.getElementById("ghOwner").value = gh.owner || "";
-        document.getElementById("ghRepo").value = gh.repo || "";
-        document.getElementById("ghPath").value = gh.path || "passwords.xlsx";
-        document.getElementById("ghToken").value = gh.token || "";
-        students = readJ(KEYS.STU, []);
-        renderStudents();
-        renderBundles();
-        renderScores();
+        hydrateAdminState();
       } else {
         const el = document.getElementById("adminGateError");
         el.textContent = "Passcode salah. Gunakan ADMIN2026.";
@@ -377,15 +458,7 @@
 
     if (sessionStorage.getItem("ielts_admin_auth") === "1") {
       document.getElementById("adminGate").classList.add("hidden");
-      const gh = readJ(KEYS.GH, {});
-      document.getElementById("ghOwner").value = gh.owner || "";
-      document.getElementById("ghRepo").value = gh.repo || "";
-      document.getElementById("ghPath").value = gh.path || "passwords.xlsx";
-      document.getElementById("ghToken").value = gh.token || "";
-      students = readJ(KEYS.STU, []);
-      renderStudents();
-      renderBundles();
-      renderScores();
+      hydrateAdminState();
     }
   </script>
 </body>
