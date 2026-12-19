@@ -15,175 +15,81 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- ==================== GATE LOGIN ADMIN ==================== -->
+  <!-- ==================== GATE ADMIN ==================== -->
   <div id="adminGate" class="fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-7 border border-slate-200">
-      <div class="flex items-center gap-3 mb-5">
-        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-extrabold flex items-center justify-center text-base">
-          AD
-        </div>
-        <div>
-          <span class="text-[10px] font-bold uppercase tracking-wider text-amber-700 block">Restricted Area</span>
-          <h1 class="font-extrabold text-slate-900 text-lg leading-tight">Admin Dashboard CBT</h1>
-        </div>
-      </div>
-
+      <h1 class="font-extrabold text-slate-900 text-lg">Admin Dashboard CBT</h1>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Default passcode: <code class="bg-slate-100 px-1.5 py-0.5 rounded">ADMIN2026</code></p>
       <form onsubmit="handleGateLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Passcode Admin</label>
-          <input
-            type="password"
-            id="gatePassInput"
-            required
-            placeholder="Masukkan passcode admin"
-            class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-900"
-          />
-        </div>
-        <p id="gateError" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-lg">
-          Passcode salah. Coba lagi.
-        </p>
-        <button type="submit" class="w-full bg-slate-900 hover:bg-blue-950 text-white font-bold text-sm py-3 rounded-xl transition">
-          Masuk ke Dashboard Admin
-        </button>
+        <input type="password" id="gatePassInput" required placeholder="Passcode admin" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold" />
+        <p id="gateError" class="hidden text-xs font-semibold text-red-600">Passcode salah.</p>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-blue-950 text-white font-bold text-sm py-3 rounded-xl">Masuk</button>
       </form>
-
-      <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-        <a href="index.html" class="text-blue-800 font-semibold hover:underline">&larr; Kembali ke Portal</a>
-        <span>Default: <code class="bg-slate-100 px-1.5 py-0.5 rounded">ADMIN2026</code></span>
-      </div>
     </div>
   </div>
 
   <!-- ==================== TOPBAR ==================== -->
-  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm">
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="index.html" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">
-          &larr; Portal
-        </a>
-        <div>
-          <span class="font-extrabold tracking-tight text-base sm:text-lg">IELTS<span class="text-amber-400">Admin</span></span>
-          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
-            Control Center
-          </span>
-        </div>
+        <a href="index.html" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700">&larr; Portal Siswa</a>
+        <span class="font-extrabold text-base sm:text-lg">IELTS<span class="text-amber-400">Admin</span></span>
       </div>
-
       <div class="flex items-center gap-2">
-        <a href="listening.html" class="hidden md:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5">Listening</a>
-        <a href="reading.html" class="hidden md:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5">Reading</a>
-        <a href="writing.html" class="hidden md:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5">Writing</a>
-        <a href="speaking.html" class="hidden md:inline-block text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1.5">Speaking</a>
-        <button onclick="lockAdmin()" class="text-xs font-bold bg-red-600/90 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg transition">
-          Kunci
+        <button onclick="downloadUpdatedExcel()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-lg">
+          Unduh passwords.xlsx
         </button>
+        <button onclick="lockAdmin()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg">Kunci</button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <!-- ==================== WORKSPACE ==================== -->
   <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-    <!-- Sidebar Navigasi -->
-    <aside class="lg:col-span-3 space-y-2">
+    <aside class="lg:col-span-3">
       <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-1">
-        <button onclick="switchPanel('overview')" id="menu-overview" class="nav-active w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold transition">
-          Ringkasan (Overview)
-        </button>
-        <button onclick="switchPanel('tests')" id="menu-tests" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
-          Kelola Soal HTML
-        </button>
-        <button onclick="switchPanel('scores')" id="menu-scores" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
-          Rekapan Nilai Siswa
-        </button>
-        <button onclick="switchPanel('passwords')" id="menu-passwords" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
-          Password Siswa (Excel)
-        </button>
-        <button onclick="switchPanel('settings')" id="menu-settings" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
-          Pengaturan Admin
-        </button>
-      </div>
-
-      <div class="bg-blue-950 text-white rounded-2xl p-4 text-xs space-y-2 shadow-sm">
-        <p class="font-bold text-sky-300 uppercase tracking-wider text-[10px]">Alur GitHub Pages</p>
-        <p class="text-slate-300 leading-relaxed">
-          Perubahan nilai &amp; soal tersimpan di browser. Untuk publikasi permanen ke semua siswa, unduh file <strong>.html</strong> / <strong>manifest</strong> atau update <strong>passwords.xlsx</strong> lalu push ke GitHub.
-        </p>
+        <button onclick="switchPanel('students')" id="menu-students" class="nav-active w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold">Siswa &amp; Excel</button>
+        <button onclick="switchPanel('tests')" id="menu-tests" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">Akses &amp; Soal Tes</button>
+        <button onclick="switchPanel('scores')" id="menu-scores" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100">Rekap &amp; Laporan</button>
       </div>
     </aside>
 
-    <!-- Konten Utama -->
     <main class="lg:col-span-9 space-y-6">
 
-      <!-- KPI Strip -->
-      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-slate-400">Siswa di Excel</span>
-          <p id="kpiStudents" class="text-2xl font-extrabold text-slate-900 mt-1">-</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-slate-400">Modul &amp; Soal HTML</span>
-          <p id="kpiTests" class="text-2xl font-extrabold text-blue-900 mt-1">4</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-slate-400">Rekapan Nilai</span>
-          <p id="kpiRecaps" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
-        </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
-          <span class="text-[11px] font-bold uppercase text-slate-400">Rata-rata Band</span>
-          <p id="kpiAvgBand" class="text-2xl font-extrabold text-amber-600 mt-1">-</p>
-        </div>
-      </section>
-
-      <!-- PANEL 1: OVERVIEW -->
-      <section id="panel-overview" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+      <!-- PANEL 1: TAMBAH SISWA & SINKRON EXCEL -->
+      <section id="panel-students" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Ringkasan Operasional Bimbel</h2>
-            <p class="text-xs text-slate-500">Akses cepat ke manajemen soal HTML, nilai siswa, dan token akses.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Tambah Siswa &amp; Catat ke Excel</h2>
+            <p class="text-xs text-slate-500">User baru langsung bisa login &amp; ikut tes di <code>index.html</code>, sekaligus tercatat di data Excel yang di-upload.</p>
           </div>
-          <div class="flex gap-2">
-            <button onclick="switchPanel('tests')" class="text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-xl transition">
-              + Tambah Soal HTML
-            </button>
-            <button onclick="exportRecapCSV()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl transition">
-              Export CSV Nilai
-            </button>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadExcelFromRepo()" class="text-xs font-bold bg-slate-800 text-white px-3.5 py-2 rounded-xl">Muat Repo</button>
+            <label class="text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white px-3.5 py-2 rounded-xl cursor-pointer">
+              Upload Excel (.xlsx)
+              <input type="file" accept=".xlsx,.xls" onchange="handleExcelUpload(event)" class="hidden" />
+            </label>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
-            <h3 class="font-bold text-sm text-slate-900 mb-2">5 Nilai Terbaru</h3>
-            <div id="overviewRecentScores" class="text-xs text-slate-600 space-y-2">Memuat...</div>
-          </div>
-          <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
-            <h3 class="font-bold text-sm text-slate-900 mb-2">Soal HTML Kustom Aktif</h3>
-            <div id="overviewCustomTests" class="text-xs text-slate-600 space-y-2">Memuat...</div>
-          </div>
-        </div>
-      </section>
+        <p id="excelStatus" class="text-xs font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+          Status Excel: Belum ada file yang dimuat. Upload <code>passwords.xlsx</code> atau tambah siswa untuk membuat daftar baru.
+        </p>
 
-      <!-- PANEL 2: KELOLA SOAL HTML -->
-      <section id="panel-tests" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
+        <!-- Form Tambah Siswa -->
+        <form onsubmit="addStudentToExcel(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Input &amp; Kelola Soal Berbasis HTML</h2>
-            <p class="text-xs text-slate-500">Tempel kode HTML atau upload file <code>.html</code>, pratinjau langsung, lalu unduh untuk di-push ke GitHub.</p>
-          </div>
-          <button onclick="downloadManifestJSON()" class="text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl transition">
-            Unduh tests-manifest.json
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Judul Paket Tes</label>
-            <input type="text" id="testTitle" placeholder="Contoh: IELTS Reading Test 4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Siswa</label>
+            <input type="text" id="newStudentName" required placeholder="Rina Putri" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Modul Skill</label>
-            <select id="testSkill" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Password Login</label>
+            <input type="text" id="newStudentPass" required placeholder="RINA2026" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-mono bg-white" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Paket Akses</label>
+            <select id="newStudentPackage" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold">
+              <option value="ALL">ALL (4 Skill)</option>
               <option value="listening">Listening</option>
               <option value="reading">Reading</option>
               <option value="writing">Writing</option>
@@ -191,217 +97,94 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama File HTML</label>
-            <input type="text" id="testFilename" placeholder="reading-test-4.html" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Status</label>
+            <select id="newStudentStatus" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white font-semibold">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
           </div>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-bold text-slate-700">Kode HTML Soal</label>
-            <label class="text-xs font-bold text-blue-800 hover:underline cursor-pointer">
-              + Upload File .html
-              <input type="file" accept=".html,.htm" onchange="handleHtmlUpload(event)" class="hidden" />
-            </label>
-          </div>
-          <textarea
-            id="testHtmlCode"
-            rows="9"
-            oninput="updateHtmlPreview()"
-            placeholder="<!DOCTYPE html>..."
-            class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-900"
-          ></textarea>
-        </div>
-
-        <div class="flex flex-wrap gap-2.5">
-          <button onclick="saveHtmlTest()" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
-            Simpan ke Daftar Lokal
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-2 px-4 rounded-lg">
+            + Simpan ke Excel
           </button>
-          <button onclick="downloadHtmlTest()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
-            Unduh File .html
-          </button>
-          <button onclick="togglePreviewBox()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-            Toggle Live Preview
-          </button>
-        </div>
+        </form>
 
-        <div id="previewBox" class="hidden border border-slate-300 rounded-xl overflow-hidden bg-slate-100">
-          <div class="bg-slate-800 text-slate-200 text-xs font-semibold px-4 py-2">Live Preview (Sandboxed)</div>
-          <iframe id="htmlPreviewFrame" sandbox="allow-scripts" class="w-full h-72 bg-white border-0"></iframe>
-        </div>
-
-        <div class="pt-4 border-t border-slate-200">
-          <h3 class="text-sm font-bold text-slate-900 mb-3">Daftar Soal HTML Tersimpan</h3>
-          <div id="adminCustomTestsList" class="space-y-2 text-xs"></div>
-        </div>
-      </section>
-
-      <!-- PANEL 3: REKAPAN NILAI SISWA -->
-      <section id="panel-scores" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Rekapan Nilai Siswa</h2>
-            <p class="text-xs text-slate-500">Tambah, edit, export CSV/Excel, atau hapus data nilai peserta bimbel.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="openScoreModal()" class="text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white px-3.5 py-2 rounded-xl transition">
-              + Input / Edit Nilai
-            </button>
-            <label class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl cursor-pointer transition">
-              Import CSV
-              <input type="file" accept=".csv" onchange="importRecapCSV(event)" class="hidden" />
-            </label>
-            <button onclick="exportRecapCSV()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl transition">
-              Export CSV
-            </button>
-            <button onclick="exportRecapXLSX()" class="text-xs font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 px-3.5 py-2 rounded-xl transition">
-              Export XLSX
-            </button>
-          </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            id="scoreSearchInput"
-            oninput="renderScoresTable()"
-            placeholder="Cari nama siswa..."
-            class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-900"
-          />
-          <button onclick="clearAllRecaps()" class="text-xs font-bold text-red-600 border border-red-200 hover:bg-red-50 px-4 py-2 rounded-xl transition">
-            Reset Semua Nilai
-          </button>
-        </div>
-
+        <!-- Tabel User Excel + Akses Tes Cepat -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
               <tr>
-                <th class="py-3 px-4">Nama Siswa</th>
-                <th class="py-3 px-3 text-center">L</th>
-                <th class="py-3 px-3 text-center">R</th>
-                <th class="py-3 px-3 text-center">W</th>
-                <th class="py-3 px-3 text-center">S</th>
-                <th class="py-3 px-3 text-center">Overall</th>
-                <th class="py-3 px-4">Update</th>
+                <th class="py-3 px-4">nama_siswa</th>
+                <th class="py-3 px-4">password</th>
+                <th class="py-3 px-4">paket_akses</th>
+                <th class="py-3 px-4">status</th>
                 <th class="py-3 px-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody id="scoresTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            <tbody id="studentsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
           </table>
         </div>
       </section>
 
-      <!-- PANEL 4: PASSWORD SISWA (EXCEL) -->
-      <section id="panel-passwords" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Daftar Password Siswa (<code>passwords.xlsx</code>)</h2>
-            <p class="text-xs text-slate-500">Dibaca dari repository GitHub. Anda juga bisa memuat file <code>.xlsx</code> lokal untuk mengecek format kolom.</p>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="loadPasswordsFromRepo()" class="text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white px-3.5 py-2 rounded-xl transition">
-              Muat Ulang dari GitHub
-            </button>
-            <label class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl cursor-pointer transition">
-              Cek File .xlsx Lokal
-              <input type="file" accept=".xlsx,.xls" onchange="loadPasswordsFromFile(event)" class="hidden" />
-            </label>
-          </div>
+      <!-- PANEL 2: AKSES TES & SOAL HTML -->
+      <section id="panel-tests" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold text-slate-900">Akses Cepat Tes (Mode Admin / Uji Coba Siswa)</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <button onclick="launchTestAsAdmin('listening.html', 'listening')" class="p-4 rounded-xl border border-slate-200 hover:border-blue-900 text-left bg-slate-50">
+            <span class="text-xs font-bold text-sky-700 uppercase block">Listening</span>
+            <span class="font-bold text-slate-900">Mulai Test 3 &rarr;</span>
+          </button>
+          <button onclick="launchTestAsAdmin('reading.html', 'reading')" class="p-4 rounded-xl border border-slate-200 hover:border-blue-900 text-left bg-slate-50">
+            <span class="text-xs font-bold text-emerald-700 uppercase block">Reading</span>
+            <span class="font-bold text-slate-900">Mulai Practice &rarr;</span>
+          </button>
+          <button onclick="launchTestAsAdmin('writing.html', 'writing')" class="p-4 rounded-xl border border-slate-200 hover:border-blue-900 text-left bg-slate-50">
+            <span class="text-xs font-bold text-amber-700 uppercase block">Writing</span>
+            <span class="font-bold text-slate-900">Mulai Task 1 &amp; 2 &rarr;</span>
+          </button>
+          <button onclick="launchTestAsAdmin('speaking.html', 'speaking')" class="p-4 rounded-xl border border-slate-200 hover:border-blue-900 text-left bg-slate-50">
+            <span class="text-xs font-bold text-purple-700 uppercase block">Speaking</span>
+            <span class="font-bold text-slate-900">Mulai Simulator &rarr;</span>
+          </button>
         </div>
+      </section>
 
-        <div id="passwordStatusMsg" class="text-xs text-slate-500">Memuat data...</div>
-
+      <!-- PANEL 3: REKAP & LAPORAN -->
+      <section id="panel-scores" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold text-slate-900">Rekap Nilai &amp; Riwayat Percobaan</h2>
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
               <tr>
-                <th class="py-3 px-4">password</th>
-                <th class="py-3 px-4">nama_siswa</th>
-                <th class="py-3 px-4">paket_akses</th>
-                <th class="py-3 px-4">status</th>
+                <th class="py-3 px-4">Siswa</th>
+                <th class="py-3 px-4">Tes</th>
+                <th class="py-3 px-3 text-center">Attempt</th>
+                <th class="py-3 px-3 text-center">Band</th>
+                <th class="py-3 px-4">Waktu</th>
               </tr>
             </thead>
-            <tbody id="passwordsTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+            <tbody id="adminLogsBody" class="divide-y divide-slate-100 bg-white"></tbody>
           </table>
         </div>
-      </section>
-
-      <!-- PANEL 5: PENGATURAN ADMIN -->
-      <section id="panel-settings" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div class="border-b border-slate-100 pb-4">
-          <h2 class="text-lg font-extrabold text-slate-900">Pengaturan Admin</h2>
-          <p class="text-xs text-slate-500">Ubah passcode admin untuk browser ini (untuk perubahan permanen di kode, edit <code>ADMIN_PASSCODE</code> di <code>admin.html</code>).</p>
-        </div>
-
-        <form onsubmit="saveCustomPasscode(event)" class="max-w-md space-y-3">
-          <label class="block text-xs font-bold text-slate-700">Passcode Admin Baru</label>
-          <input type="password" id="newPasscodeInput" required minlength="6" placeholder="Minimal 6 karakter" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold" />
-          <button type="submit" class="bg-slate-900 hover:bg-blue-950 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition">
-            Simpan Passcode
-          </button>
-        </form>
       </section>
 
     </main>
   </div>
 
-  <!-- ==================== MODAL INPUT / EDIT NILAI ==================== -->
-  <div id="scoreModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 id="scoreModalTitle" class="text-base font-extrabold text-slate-900">Input / Edit Nilai Siswa</h3>
-        <button onclick="closeScoreModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
-      </div>
-      <form onsubmit="saveScoreEntry(event)" class="space-y-3 text-sm">
-        <input type="hidden" id="editOriginalName" />
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa</label>
-          <input type="text" id="recapName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Listening (0–9)</label>
-            <input type="number" step="0.5" min="0" max="9" id="recapL" placeholder="-" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Reading (0–9)</label>
-            <input type="number" step="0.5" min="0" max="9" id="recapR" placeholder="-" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Writing (0–9)</label>
-            <input type="number" step="0.5" min="0" max="9" id="recapW" placeholder="-" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Speaking (0–9)</label>
-            <input type="number" step="0.5" min="0" max="9" id="recapS" placeholder="-" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeScoreModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold text-slate-700">Batal</button>
-          <button type="submit" class="px-5 py-2 rounded-xl bg-blue-900 hover:bg-blue-950 text-white font-bold">Simpan Nilai</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <script>
-    const DEFAULT_ADMIN_PASSCODE = "ADMIN2026";
-    let passwordsCache = [];
+    const EXCEL_CACHE_KEY = "ielts_students_excel_cache";
+    const EXCEL_SHEET_KEY = "ielts_students_excel_sheet";
+    const DEFAULT_PASS = "ADMIN2026";
 
-    function getAdminPasscode() {
-      return localStorage.getItem("ielts_admin_passcode") || DEFAULT_ADMIN_PASSCODE;
-    }
+    let studentsList = [];
+    let loadedSheetName = "Sheet1";
 
-    // ==================== AUTH GATE ====================
     function handleGateLogin(e) {
       e.preventDefault();
-      const val = document.getElementById("gatePassInput").value.trim();
-      if (val === getAdminPasscode()) {
+      const customPass = localStorage.getItem("ielts_admin_passcode") || DEFAULT_PASS;
+      if (document.getElementById("gatePassInput").value.trim() === customPass) {
         sessionStorage.setItem("ielts_admin_auth", "1");
         document.getElementById("adminGate").classList.add("hidden");
-        document.getElementById("gateError").classList.add("hidden");
-        initAdminDashboard();
+        initAdmin();
       } else {
         document.getElementById("gateError").classList.remove("hidden");
       }
@@ -409,424 +192,146 @@
 
     function lockAdmin() {
       sessionStorage.removeItem("ielts_admin_auth");
-      document.getElementById("gatePassInput").value = "";
       document.getElementById("adminGate").classList.remove("hidden");
     }
 
-    // ==================== PANEL NAVIGATION ====================
-    const panels = ["overview", "tests", "scores", "passwords", "settings"];
     function switchPanel(name) {
-      panels.forEach(p => {
+      ["students", "tests", "scores"].forEach(p => {
         document.getElementById(`panel-${p}`).classList.toggle("hidden", p !== name);
         const btn = document.getElementById(`menu-${p}`);
-        if (p === name) {
-          btn.classList.add("nav-active");
-          btn.classList.remove("text-slate-700", "hover:bg-slate-100");
-        } else {
-          btn.classList.remove("nav-active");
-          btn.classList.add("text-slate-700", "hover:bg-slate-100");
-        }
+        btn.className = p === name
+          ? "nav-active w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold"
+          : "w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100";
       });
-      if (name === "scores") renderScoresTable();
-      if (name === "tests") renderAdminCustomTests();
-      if (name === "passwords") renderPasswordsTable();
+      if (name === "scores") renderAdminLogs();
     }
 
-    // ==================== DATA HELPERS ====================
-    function getCustomTests() {
-      try { return JSON.parse(localStorage.getItem("ielts_custom_html_tests") || "[]"); }
-      catch { return []; }
+    function saveStudentsCache(sourceLabel = "Cache Lokal") {
+      localStorage.setItem(EXCEL_CACHE_KEY, JSON.stringify(studentsList));
+      localStorage.setItem(EXCEL_SHEET_KEY, loadedSheetName);
+      document.getElementById("excelStatus").textContent =
+        `Status Excel: ${studentsList.length} user tersimpan (${sourceLabel}, sheet: ${loadedSheetName}). Klik "Unduh passwords.xlsx" untuk update file GitHub.`;
+      renderStudentsTable();
     }
 
-    function saveCustomTests(list) {
-      localStorage.setItem("ielts_custom_html_tests", JSON.stringify(list));
+    function parseExcelArrayBuffer(buf, sourceLabel) {
+      const wb = XLSX.read(buf, { type: "array" });
+      loadedSheetName = wb.SheetNames[0] || "Sheet1";
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[loadedSheetName]);
+      studentsList = rows.map(r => ({
+        password: String(r.password || "").trim(),
+        nama_siswa: String(r.nama_siswa || r.nama || "").trim(),
+        paket_akses: String(r.paket_akses || "ALL").trim(),
+        status: String(r.status || "Aktif").trim()
+      })).filter(r => r.password || r.nama_siswa);
+      saveStudentsCache(sourceLabel);
     }
 
-    function getRecap() {
-      try { return JSON.parse(localStorage.getItem("ielts_score_recap") || "[]"); }
-      catch { return []; }
-    }
-
-    function saveRecap(list) {
-      localStorage.setItem("ielts_score_recap", JSON.stringify(list));
-    }
-
-    function calcOverall(l, r, w, s) {
-      const nums = [l, r, w, s]
-        .map(v => parseFloat(v))
-        .filter(n => !isNaN(n) && n >= 0 && n <= 9);
-      if (nums.length === 0) return "-";
-      const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
-      return (Math.round(avg * 2) / 2).toFixed(1);
-    }
-
-    function formatBandCell(v) {
-      const n = parseFloat(v);
-      return isNaN(n) ? "-" : n.toFixed(1);
-    }
-
-    // ==================== KPI & OVERVIEW ====================
-    function refreshKPIs() {
-      const customTests = getCustomTests();
-      const recap = getRecap();
-
-      document.getElementById("kpiStudents").textContent = passwordsCache.length ? passwordsCache.length : "-";
-      document.getElementById("kpiTests").textContent = 4 + customTests.length;
-      document.getElementById("kpiRecaps").textContent = recap.length;
-
-      const overalls = recap.map(r => parseFloat(r.overall)).filter(n => !isNaN(n));
-      if (overalls.length > 0) {
-        const avg = overalls.reduce((a, b) => a + b, 0) / overalls.length;
-        document.getElementById("kpiAvgBand").textContent = (Math.round(avg * 2) / 2).toFixed(1);
-      } else {
-        document.getElementById("kpiAvgBand").textContent = "-";
-      }
-
-      const recentBox = document.getElementById("overviewRecentScores");
-      if (recap.length === 0) {
-        recentBox.innerHTML = `<p class="text-slate-400">Belum ada rekapan nilai.</p>`;
-      } else {
-        recentBox.innerHTML = recap.slice(0, 5).map(r => `
-          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200">
-            <span class="font-bold text-slate-800">${r.nama}</span>
-            <span class="font-extrabold text-blue-900">Overall ${r.overall}</span>
-          </div>
-        `).join("");
-      }
-
-      const testsBox = document.getElementById("overviewCustomTests");
-      if (customTests.length === 0) {
-        testsBox.innerHTML = `<p class="text-slate-400">Belum ada soal HTML kustom.</p>`;
-      } else {
-        testsBox.innerHTML = customTests.slice(0, 5).map(t => `
-          <div class="flex items-center justify-between bg-white px-3 py-2 rounded-lg border border-slate-200">
-            <span class="font-bold text-slate-800 truncate">${t.title}</span>
-            <span class="font-mono text-[11px] text-slate-500 ml-2">${t.file}</span>
-          </div>
-        `).join("");
+    async function loadExcelFromRepo() {
+      try {
+        const res = await fetch("passwords.xlsx?v=" + Date.now());
+        if (!res.ok) throw new Error();
+        parseExcelArrayBuffer(await res.arrayBuffer(), "passwords.xlsx dari GitHub");
+      } catch {
+        document.getElementById("excelStatus").textContent =
+          "passwords.xlsx belum ditemukan di repo. Gunakan tombol 'Upload Excel (.xlsx)' atau tambah siswa langsung.";
       }
     }
 
-    // ==================== KELOLA SOAL HTML ====================
-    function handleHtmlUpload(e) {
+    function handleExcelUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      document.getElementById("testFilename").value = file.name;
-      if (!document.getElementById("testTitle").value) {
-        document.getElementById("testTitle").value = file.name.replace(/\.html?$/i, "");
-      }
       const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("testHtmlCode").value = reader.result;
-        updateHtmlPreview();
-      };
-      reader.readAsText(file);
+      reader.onload = () => parseExcelArrayBuffer(reader.result, `Upload: ${file.name}`);
+      reader.readAsArrayBuffer(file);
     }
 
-    function togglePreviewBox() {
-      const box = document.getElementById("previewBox");
-      box.classList.toggle("hidden");
-      if (!box.classList.contains("hidden")) updateHtmlPreview();
+    function addStudentToExcel(e) {
+      e.preventDefault();
+      const nama = document.getElementById("newStudentName").value.trim();
+      const pass = document.getElementById("newStudentPass").value.trim();
+      const paket = document.getElementById("newStudentPackage").value;
+      const status = document.getElementById("newStudentStatus").value;
+
+      const idx = studentsList.findIndex(s => s.password.toLowerCase() === pass.toLowerCase());
+      const entry = { password: pass, nama_siswa: nama, paket_akses: paket, status };
+      if (idx >= 0) studentsList[idx] = entry;
+      else studentsList.push(entry);
+
+      e.target.reset();
+      saveStudentsCache("Diperbarui Admin");
     }
 
-    function updateHtmlPreview() {
-      const box = document.getElementById("previewBox");
-      if (box.classList.contains("hidden")) return;
-      document.getElementById("htmlPreviewFrame").srcdoc = document.getElementById("testHtmlCode").value;
+    function deleteStudent(pass) {
+      if (!confirm(`Hapus user dengan password ${pass}?`)) return;
+      studentsList = studentsList.filter(s => s.password !== pass);
+      saveStudentsCache("Dihapus Admin");
     }
 
-    function saveHtmlTest() {
-      const title = document.getElementById("testTitle").value.trim();
-      const skill = document.getElementById("testSkill").value;
-      let file = document.getElementById("testFilename").value.trim();
-      const htmlCode = document.getElementById("testHtmlCode").value;
+    function loginAsStudentAndOpen(student, targetUrl = "index.html") {
+      sessionStorage.setItem("ielts_auth_token", student.password);
+      sessionStorage.setItem("ielts_student_name", student.nama_siswa);
+      window.location.href = targetUrl;
+    }
 
-      if (!title || !file || !htmlCode.trim()) {
-        alert("Isi Judul, Nama File HTML, dan Kode HTML terlebih dahulu.");
+    function launchTestAsAdmin(file, skill) {
+      const active = studentsList[0];
+      sessionStorage.setItem("ielts_auth_token", active ? active.password : "ADMIN_PREVIEW");
+      sessionStorage.setItem("ielts_student_name", active ? active.nama_siswa : "Admin Uji Tes");
+      window.location.href = `${file}?skill=${skill}`;
+    }
+
+    function downloadUpdatedExcel() {
+      if (!studentsList.length) return alert("Belum ada data siswa untuk diunduh.");
+      const ws = XLSX.utils.json_to_sheet(studentsList);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, loadedSheetName || "Sheet1");
+      XLSX.writeFile(wb, "passwords.xlsx");
+    }
+
+    function renderStudentsTable() {
+      const tbody = document.getElementById("studentsTableBody");
+      if (!studentsList.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada data siswa.</td></tr>`;
         return;
       }
-      if (!file.toLowerCase().endsWith(".html")) file += ".html";
-
-      const list = getCustomTests();
-      list.push({
-        id: "html-" + Date.now(),
-        title,
-        skill,
-        file,
-        htmlCode,
-        custom: true
-      });
-      saveCustomTests(list);
-      renderAdminCustomTests();
-      refreshKPIs();
-      alert("Tersimpan di browser. Klik 'Unduh File .html' lalu upload ke GitHub agar bisa diakses semua siswa.");
-    }
-
-    function downloadHtmlTest() {
-      let file = document.getElementById("testFilename").value.trim() || "soal-ielts.html";
-      if (!file.toLowerCase().endsWith(".html")) file += ".html";
-      const code = document.getElementById("testHtmlCode").value;
-      if (!code.trim()) return alert("Kode HTML masih kosong.");
-      triggerDownload(file, code, "text/html;charset=utf-8;");
-    }
-
-    function downloadManifestJSON() {
-      const list = getCustomTests().map(({ htmlCode, ...meta }) => meta);
-      triggerDownload("tests-manifest.json", JSON.stringify(list, null, 2), "application/json;charset=utf-8;");
-    }
-
-    function deleteCustomTest(id) {
-      const updated = getCustomTests().filter(t => t.id !== id);
-      saveCustomTests(updated);
-      renderAdminCustomTests();
-      refreshKPIs();
-    }
-
-    function renderAdminCustomTests() {
-      const box = document.getElementById("adminCustomTestsList");
-      const list = getCustomTests();
-      if (list.length === 0) {
-        box.innerHTML = `<p class="text-slate-400">Belum ada soal HTML kustom tersimpan.</p>`;
-        return;
-      }
-      box.innerHTML = list.map(t => `
-        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
-          <div>
-            <span class="font-bold text-slate-900">${t.title}</span>
-            <span class="text-slate-500 font-mono ml-2">${t.file}</span>
-            <span class="ml-2 px-2 py-0.5 rounded bg-blue-100 text-blue-900 font-bold uppercase text-[10px]">${t.skill}</span>
-          </div>
-          <button onclick="deleteCustomTest('${t.id}')" class="text-red-600 font-bold hover:underline">Hapus</button>
-        </div>
-      `).join("");
-    }
-
-    // ==================== REKAPAN NILAI SISWA ====================
-    function renderScoresTable() {
-      const tbody = document.getElementById("scoresTableBody");
-      const q = (document.getElementById("scoreSearchInput")?.value || "").toLowerCase().trim();
-      const recap = getRecap().filter(r => !q || String(r.nama || "").toLowerCase().includes(q));
-
-      if (recap.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-7 text-center text-slate-400">Belum ada data nilai siswa.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = recap.map(r => `
+      tbody.innerHTML = studentsList.map(s => `
         <tr>
-          <td class="py-3 px-4 font-bold text-slate-900">${r.nama}</td>
-          <td class="py-3 px-3 text-center">${formatBandCell(r.listening)}</td>
-          <td class="py-3 px-3 text-center">${formatBandCell(r.reading)}</td>
-          <td class="py-3 px-3 text-center">${formatBandCell(r.writing)}</td>
-          <td class="py-3 px-3 text-center">${formatBandCell(r.speaking)}</td>
-          <td class="py-3 px-3 text-center font-extrabold text-blue-900">${formatBandCell(r.overall)}</td>
-          <td class="py-3 px-4 text-xs text-slate-500">${r.updatedAt || "-"}</td>
+          <td class="py-3 px-4 font-bold text-slate-900">${s.nama_siswa}</td>
+          <td class="py-3 px-4 font-mono text-blue-900 font-bold">${s.password}</td>
+          <td class="py-3 px-4">${s.paket_akses || "ALL"}</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-xs font-bold ${s.status === "Aktif" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"}">${s.status}</span></td>
           <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
-            <button onclick='openScoreModal(${JSON.stringify(r)})' class="text-xs font-bold text-blue-800 hover:underline">Edit</button>
-            <button onclick='deleteScoreRow(${JSON.stringify(r.nama)})' class="text-xs font-bold text-red-600 hover:underline">Hapus</button>
+            <button onclick='loginAsStudentAndOpen(${JSON.stringify(s)}, "listening.html")' class="text-xs font-bold bg-blue-900 text-white px-2.5 py-1 rounded-lg">Tes</button>
+            <button onclick='deleteStudent(${JSON.stringify(s.password)})' class="text-xs font-bold text-red-600 hover:underline">Hapus</button>
           </td>
         </tr>
       `).join("");
     }
 
-    function openScoreModal(existing = null) {
-      document.getElementById("scoreModal").classList.remove("hidden");
-      if (existing) {
-        document.getElementById("scoreModalTitle").textContent = "Edit Nilai Siswa";
-        document.getElementById("editOriginalName").value = existing.nama;
-        document.getElementById("recapName").value = existing.nama;
-        document.getElementById("recapL").value = existing.listening === "-" ? "" : existing.listening;
-        document.getElementById("recapR").value = existing.reading === "-" ? "" : existing.reading;
-        document.getElementById("recapW").value = existing.writing === "-" ? "" : existing.writing;
-        document.getElementById("recapS").value = existing.speaking === "-" ? "" : existing.speaking;
+    function renderAdminLogs() {
+      const logs = JSON.parse(localStorage.getItem("ielts_attempt_logs") || "[]");
+      const tbody = document.getElementById("adminLogsBody");
+      tbody.innerHTML = logs.length
+        ? logs.map(l => `<tr><td class="py-3 px-4 font-bold">${l.nama}</td><td class="py-3 px-4">${l.testTitle}</td><td class="py-3 px-3 text-center">#${l.attempt}</td><td class="py-3 px-3 text-center font-extrabold text-blue-900">${l.bandScore}</td><td class="py-3 px-4 text-xs text-slate-500">${l.submittedAt}</td></tr>`).join("")
+        : `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada hasil tes.</td></tr>`;
+    }
+
+    function initAdmin() {
+      const cached = localStorage.getItem(EXCEL_CACHE_KEY);
+      loadedSheetName = localStorage.getItem(EXCEL_SHEET_KEY) || "Sheet1";
+      if (cached) {
+        studentsList = JSON.parse(cached);
+        saveStudentsCache("Cache Lokal");
       } else {
-        document.getElementById("scoreModalTitle").textContent = "Input Nilai Siswa";
-        document.getElementById("editOriginalName").value = "";
-        document.getElementById("recapName").value = "";
-        document.getElementById("recapL").value = "";
-        document.getElementById("recapR").value = "";
-        document.getElementById("recapW").value = "";
-        document.getElementById("recapS").value = "";
+        loadExcelFromRepo();
       }
-    }
-
-    function closeScoreModal() {
-      document.getElementById("scoreModal").classList.add("hidden");
-    }
-
-    function saveScoreEntry(e) {
-      e.preventDefault();
-      const orig = document.getElementById("editOriginalName").value.trim().toLowerCase();
-      const nama = document.getElementById("recapName").value.trim();
-      const l = document.getElementById("recapL").value;
-      const r = document.getElementById("recapR").value;
-      const w = document.getElementById("recapW").value;
-      const s = document.getElementById("recapS").value;
-
-      const entry = {
-        nama,
-        listening: l === "" ? "-" : parseFloat(l).toFixed(1),
-        reading: r === "" ? "-" : parseFloat(r).toFixed(1),
-        writing: w === "" ? "-" : parseFloat(w).toFixed(1),
-        speaking: s === "" ? "-" : parseFloat(s).toFixed(1),
-        overall: calcOverall(l, r, w, s),
-        updatedAt: new Date().toLocaleString("id-ID")
-      };
-
-      let recap = getRecap().filter(item => {
-        const key = String(item.nama || "").toLowerCase();
-        return key !== nama.toLowerCase() && (!orig || key !== orig);
-      });
-      recap.unshift(entry);
-      saveRecap(recap);
-      closeScoreModal();
-      renderScoresTable();
-      refreshKPIs();
-    }
-
-    function deleteScoreRow(nama) {
-      if (!confirm(`Hapus rekapan nilai untuk ${nama}?`)) return;
-      const updated = getRecap().filter(r => r.nama !== nama);
-      saveRecap(updated);
-      renderScoresTable();
-      refreshKPIs();
-    }
-
-    function clearAllRecaps() {
-      if (!confirm("Yakin ingin menghapus seluruh rekapan nilai di browser ini?")) return;
-      saveRecap([]);
-      renderScoresTable();
-      refreshKPIs();
-    }
-
-    function exportRecapCSV() {
-      const recap = getRecap();
-      if (recap.length === 0) return alert("Belum ada data nilai untuk di-export.");
-      const headers = ["Nama Siswa", "Listening", "Reading", "Writing", "Speaking", "Overall Band", "Update Terakhir"];
-      const lines = [
-        headers.join(","),
-        ...recap.map(r => [r.nama, r.listening, r.reading, r.writing, r.speaking, r.overall, `"${r.updatedAt || ""}"`].join(","))
-      ];
-      triggerDownload("rekapan-nilai-ielts.csv", lines.join("\n"), "text/csv;charset=utf-8;");
-    }
-
-    function exportRecapXLSX() {
-      const recap = getRecap();
-      if (recap.length === 0) return alert("Belum ada data nilai untuk di-export.");
-      const ws = XLSX.utils.json_to_sheet(recap);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Rekapan_Nilai");
-      XLSX.writeFile(wb, "rekapan-nilai-ielts.xlsx");
-    }
-
-    function importRecapCSV(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const rows = reader.result.split(/\r?\n/).filter(Boolean);
-        if (rows.length < 2) return;
-        const recap = getRecap();
-        for (let i = 1; i < rows.length; i++) {
-          const cols = rows[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
-          if (!cols[0]) continue;
-          const entry = {
-            nama: cols[0],
-            listening: cols[1] || "-",
-            reading: cols[2] || "-",
-            writing: cols[3] || "-",
-            speaking: cols[4] || "-",
-            overall: cols[5] && cols[5] !== "-" ? cols[5] : calcOverall(cols[1], cols[2], cols[3], cols[4]),
-            updatedAt: cols[6] || new Date().toLocaleString("id-ID")
-          };
-          const idx = recap.findIndex(x => x.nama.toLowerCase() === entry.nama.toLowerCase());
-          if (idx >= 0) recap[idx] = entry;
-          else recap.push(entry);
-        }
-        saveRecap(recap);
-        renderScoresTable();
-        refreshKPIs();
-        alert("Import CSV berhasil.");
-      };
-      reader.readAsText(file);
-    }
-
-    // ==================== PASSWORDS EXCEL ====================
-    async function loadPasswordsFromRepo() {
-      const msg = document.getElementById("passwordStatusMsg");
-      msg.textContent = "Memuat passwords.xlsx dari repository...";
-      try {
-        const res = await fetch("passwords.xlsx?v=" + Date.now());
-        if (!res.ok) throw new Error("Not found");
-        const buf = await res.arrayBuffer();
-        parsePasswordsBuffer(buf, "Sumber: passwords.xlsx (GitHub)");
-      } catch {
-        msg.textContent = "passwords.xlsx belum ditemukan di server/repo ini. Gunakan tombol 'Cek File .xlsx Lokal'.";
-      }
-    }
-
-    function loadPasswordsFromFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => parsePasswordsBuffer(reader.result, `Sumber lokal: ${file.name}`);
-      reader.readAsArrayBuffer(file);
-    }
-
-    function parsePasswordsBuffer(buf, label) {
-      const wb = XLSX.read(buf, { type: "array" });
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-      passwordsCache = XLSX.utils.sheet_to_json(sheet);
-      document.getElementById("passwordStatusMsg").textContent = `${label} • Total: ${passwordsCache.length} baris`;
-      renderPasswordsTable();
-      refreshKPIs();
-    }
-
-    function renderPasswordsTable() {
-      const tbody = document.getElementById("passwordsTableBody");
-      if (passwordsCache.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-400">Tidak ada data password.</td></tr>`;
-        return;
-      }
-      tbody.innerHTML = passwordsCache.map(r => `
-        <tr>
-          <td class="py-2.5 px-4 font-mono font-bold text-blue-900">${r.password || "-"}</td>
-          <td class="py-2.5 px-4 font-semibold">${r.nama_siswa || "-"}</td>
-          <td class="py-2.5 px-4">${r.paket_akses || "ALL"}</td>
-          <td class="py-2.5 px-4">${r.status || "Aktif"}</td>
-        </tr>
-      `).join("");
-    }
-
-    // ==================== SETTINGS & DOWNLOAD ====================
-    function saveCustomPasscode(e) {
-      e.preventDefault();
-      const val = document.getElementById("newPasscodeInput").value.trim();
-      localStorage.setItem("ielts_admin_passcode", val);
-      document.getElementById("newPasscodeInput").value = "";
-      alert("Passcode admin berhasil diperbarui di browser ini.");
-    }
-
-    function triggerDownload(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function initAdminDashboard() {
-      refreshKPIs();
-      renderAdminCustomTests();
-      renderScoresTable();
-      loadPasswordsFromRepo();
+      renderAdminLogs();
     }
 
     if (sessionStorage.getItem("ielts_admin_auth") === "1") {
       document.getElementById("adminGate").classList.add("hidden");
-      initAdminDashboard();
+      initAdmin();
     }
   </script>
 </body>
