@@ -162,9 +162,10 @@
       if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
 
       const data = await res.json();
-      const bin = atob(String(data.content || "").replace(/\n/g, ""));
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const cleanB64 = String(data.content || "").replace(/[^A-Za-z0-9+/=]/g, "");
+      const binStr = atob(cleanB64);
+      const bytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
 
       const picked = parseWorkbookBuffer(bytes.buffer);
       return { ...picked, source: "GitHub API (fallback)", endpoint };
@@ -203,10 +204,9 @@
       }
 
       const hasTargetInLive = targetPassword
-        ? (liveLoaded?.rows || []).some((r) => normalizePass(r.password).toLowerCase() === targetPassword.toLowerCase())
+        ? (liveLoaded?.rows || []).some((r) => normalizePass(r.password) === targetPassword)
         : true;
 
-      // Jika live gagal ATAU password baru belum ada di live (mis. Pages masih build), coba GitHub API bila tersedia
       if (!liveLoaded || !liveLoaded.rows.length || (targetPassword && !hasTargetInLive)) {
         try {
           const apiLoaded = await fetchFromGitHubApiFallback();
@@ -270,13 +270,13 @@
       try {
         await loadStudentsSource(true, pass);
 
-        const inputLower = pass.toLowerCase();
-        const found = studentsPool.find(
-          (s) => normalizePass(s.password).toLowerCase() === inputLower
-        );
+        const found = studentsPool.find((s) => normalizePass(s.password) === pass);
 
         if (!found) {
-          showLoginDiagError("Password tidak ditemukan di passwords.xlsx terbaru.");
+          const samplePasses = studentsPool.slice(0, 5).map((s) => s.password).filter(Boolean).join(", ");
+          showLoginDiagError(
+            `Password "${pass}" tidak cocok. Contoh di pool: [${samplePasses || "kosong"}]`
+          );
           return;
         }
 
