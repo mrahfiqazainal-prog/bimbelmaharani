@@ -40,7 +40,7 @@
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Siswa</label>
           <input type="password" id="studentPassInput" required autocomplete="off" placeholder="Contoh: RINA2026" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
         </div>
-        <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 space-y-1"></div>
+        <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
         <button type="submit" id="loginSubmitBtn" class="w-full bg-blue-900 hover:bg-blue-950 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl transition">
           Masuk ke Daftar Soal
         </button>
@@ -48,7 +48,7 @@
 
       <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
         <span id="excelSourceStatus" class="truncate">Memeriksa data siswa...</span>
-        <button type="button" onclick="loadStudentsSource(true)" class="font-bold text-blue-900 hover:underline shrink-0">Refresh</button>
+        <button type="button" onclick="loadStudentsFromExcel()" class="font-bold text-blue-900 hover:underline shrink-0">Refresh</button>
       </div>
     </div>
   </main>
@@ -58,258 +58,93 @@
   </footer>
 
   <script>
-    const KEYS = {
-      EXCEL_CACHE: "ielts_students_excel_cache",
-      GH_CONFIG: "ielts_gh_config"
-    };
-
+    const EXCEL_CACHE_KEY = "ielts_students_excel_cache";
     let studentsPool = [];
-    let readDiag = {
-      source: "belum dimuat",
-      sheets: [],
-      activeSheet: "-",
-      count: 0,
-      lastError: "",
-      endpoint: "-"
-    };
 
-    function normalizePass(v) {
+    function cleanPass(v) {
       return String(v ?? "").replace(/[\u00a0\r\n]/g, " ").trim();
     }
 
-    function normalizeStatus(v) {
-      return String(v ?? "Aktif").replace(/[\u00a0\r\n]/g, " ").trim().toLowerCase() || "aktif";
-    }
-
-    function normalizeRow(r) {
-      const map = {};
-      Object.keys(r || {}).forEach((k) => {
-        map[String(k).trim().toLowerCase().replace(/\s+/g, "_")] = r[k];
-      });
-
-      const rawPass = map.password ?? map.pass ?? map.kode ?? map.pin ?? "";
+    function mapRow(r) {
+      const o = {};
+      for (const k of Object.keys(r || {})) {
+        o[k.trim().toLowerCase().replace(/\s+/g, "_")] = r[k];
+      }
       return {
-        password: normalizePass(rawPass),
-        nama_siswa: String(map.nama_siswa ?? map.nama ?? map.student_name ?? "").trim(),
-        paket_akses: String(map.paket_akses ?? map.paket ?? map.package ?? "ALL").trim() || "ALL",
-        status: String(map.status ?? "Aktif").trim() || "Aktif"
+        password: cleanPass(o.password ?? o.pass ?? o.kode ?? ""),
+        nama_siswa: String(o.nama_siswa ?? o.nama ?? "").trim(),
+        paket_akses: String(o.paket_akses ?? o.paket ?? "ALL").trim() || "ALL",
+        status: String(o.status ?? "Aktif").trim() || "Aktif"
       };
     }
 
-    function readJson(key, fallback) {
-      try {
-        const raw = JSON.parse(localStorage.getItem(key) || "null");
-        return raw ?? fallback;
-      } catch {
-        return fallback;
-      }
-    }
-
-    function readCacheStudents() {
-      const raw = readJson(KEYS.EXCEL_CACHE, []);
-      if (!Array.isArray(raw)) return [];
-      return raw.map(normalizeRow).filter((r) => r.password || r.nama_siswa);
-    }
-
-    function pickBestSheet(wb) {
-      const sheets = Array.isArray(wb.SheetNames) ? wb.SheetNames : [];
-      for (const name of sheets) {
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" })
-          .map(normalizeRow)
-          .filter((r) => r.password || r.nama_siswa);
-        if (rows.length) {
-          return { rows, activeSheet: name, sheets };
-        }
-      }
-      return { rows: [], activeSheet: sheets[0] || "-", sheets };
-    }
-
-    function parseWorkbookBuffer(buf) {
-      const bytes = new Uint8Array(buf);
-      const head = new TextDecoder().decode(bytes.slice(0, 24)).trim();
-      if (head.startsWith("<!DOCTYPE") || head.startsWith("<html") || head.startsWith("<!doctype")) {
-        throw new Error("Respons bukan file .xlsx (kemungkinan 404/HTML)");
-      }
-      if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
-        throw new Error("Header file bukan ZIP/XLSX (bukan PK)");
-      }
-      const wb = XLSX.read(bytes, { type: "array" });
-      return pickBestSheet(wb);
-    }
-
-    async function fetchFromRelativeExcel() {
-      const cb = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const endpoint = `passwords.xlsx?cb=${cb}`;
-      const res = await fetch(endpoint, {
-        cache: "no-store",
-        headers: { "Pragma": "no-cache", "Cache-Control": "no-cache" }
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const buf = await res.arrayBuffer();
-      const picked = parseWorkbookBuffer(buf);
-      return { ...picked, source: "passwords.xlsx (live)", endpoint };
-    }
-
-    async function fetchFromGitHubApiFallback() {
-      const gh = readJson(KEYS.GH_CONFIG, null);
-      if (!gh || !gh.owner || !gh.repo || !gh.token) {
-        throw new Error("GitHub API fallback tidak dikonfigurasi");
-      }
-      const branch = (gh.branch || "main").trim();
-      const path = (gh.path || "passwords.xlsx").trim().replace(/^\/+/, "");
-      const endpoint = `github:${gh.owner}/${gh.repo}@${branch}:${path}`;
-      const url = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
-
-      const res = await fetch(url, {
-        cache: "no-store",
-        headers: {
-          "Authorization": `Bearer ${gh.token}`,
-          "Accept": "application/vnd.github+json"
-        }
-      });
-      if (!res.ok) throw new Error(`GitHub API HTTP ${res.status}`);
-
-      const data = await res.json();
-      const cleanB64 = String(data.content || "").replace(/[^A-Za-z0-9+/=]/g, "");
-      const binStr = atob(cleanB64);
-      const bytes = new Uint8Array(binStr.length);
-      for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-
-      const picked = parseWorkbookBuffer(bytes.buffer);
-      return { ...picked, source: "GitHub API (fallback)", endpoint };
-    }
-
-    function formatDiagLine() {
-      const sheetList = readDiag.sheets.length ? readDiag.sheets.join(", ") : "-";
-      const errPart = readDiag.lastError ? ` • error: ${readDiag.lastError}` : "";
-      return `Sumber: ${readDiag.source} • Akun terbaca: ${readDiag.count} • Sheet aktif: ${readDiag.activeSheet} (semua sheet: ${sheetList}) • Target: ${readDiag.endpoint}${errPart}`;
-    }
-
-    function findStudentByPassword(pool, inputPass) {
-      const target = normalizePass(inputPass);
-      const exact = pool.find((s) => normalizePass(s.password) === target);
-      if (exact) return exact;
-      const targetLower = target.toLowerCase();
-      return pool.find((s) => normalizePass(s.password).toLowerCase() === targetLower) || null;
-    }
-
-    async function loadStudentsSource(forceRepo = true, targetPassword = "") {
+    async function loadStudentsFromExcel() {
       const statusEl = document.getElementById("excelSourceStatus");
-      const cached = readCacheStudents();
-
-      if (cached.length) {
-        studentsPool = cached;
-        readDiag = {
-          source: "cache lokal",
-          sheets: ["localStorage"],
-          activeSheet: "localStorage",
-          count: cached.length,
-          lastError: "",
-          endpoint: KEYS.EXCEL_CACHE
-        };
-        if (statusEl) statusEl.textContent = `${cached.length} akun (cache lokal, sinkron...)`;
-      }
-
-      const errors = [];
-      let liveLoaded = null;
-
       try {
-        liveLoaded = await fetchFromRelativeExcel();
-      } catch (err) {
-        errors.push(`live: ${err?.message || "gagal"}`);
-      }
+        const res = await fetch(`passwords.xlsx?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
-      const hasTargetInLive = targetPassword
-        ? Boolean(findStudentByPassword(liveLoaded?.rows || [], targetPassword))
-        : true;
+        const buf = await res.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
 
-      if (!liveLoaded || !liveLoaded.rows.length || (targetPassword && !hasTargetInLive)) {
-        try {
-          const apiLoaded = await fetchFromGitHubApiFallback();
-          if (apiLoaded.rows.length) {
-            liveLoaded = apiLoaded;
+        let rows = [];
+        for (const name of wb.SheetNames || []) {
+          const parsed = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" })
+            .map(mapRow)
+            .filter((r) => r.password);
+          if (parsed.length) {
+            rows = parsed;
+            break;
           }
-        } catch (err) {
-          errors.push(`api: ${err?.message || "gagal"}`);
         }
-      }
 
-      if (liveLoaded && liveLoaded.rows.length) {
-        studentsPool = liveLoaded.rows;
-        readDiag = {
-          source: liveLoaded.source,
-          sheets: liveLoaded.sheets,
-          activeSheet: liveLoaded.activeSheet,
-          count: liveLoaded.rows.length,
-          lastError: errors.join(" | "),
-          endpoint: liveLoaded.endpoint
-        };
-        try { localStorage.setItem(KEYS.EXCEL_CACHE, JSON.stringify(liveLoaded.rows)); } catch {}
-        if (statusEl) statusEl.textContent = `${liveLoaded.rows.length} akun • ${liveLoaded.source}`;
-        return;
-      }
-
-      readDiag.lastError = errors.join(" | ") || "passwords.xlsx kosong";
-      if (!studentsPool.length) {
-        readDiag.source = "gagal fetch";
-        if (statusEl) statusEl.textContent = `Gagal memuat passwords.xlsx (${readDiag.lastError})`;
-      } else if (statusEl && forceRepo) {
-        statusEl.textContent = `${studentsPool.length} akun (fallback cache lokal)`;
+        studentsPool = rows;
+        localStorage.setItem(EXCEL_CACHE_KEY, JSON.stringify(rows));
+        if (statusEl) statusEl.textContent = `${rows.length} akun dari passwords.xlsx`;
+        return rows;
+      } catch (err) {
+        const cached = JSON.parse(localStorage.getItem(EXCEL_CACHE_KEY) || "[]").map(mapRow);
+        studentsPool = cached;
+        if (statusEl) statusEl.textContent = `Cache lokal (${cached.length} akun) • ${err.message}`;
+        return cached;
       }
     }
 
-    function normalizePkgList(pkgStr) {
-      const raw = String(pkgStr || "ALL").toUpperCase();
-      if (raw.includes("ALL")) return ["listening", "reading", "writing", "speaking", "combine"];
-      return raw.split(/[,|\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
-    }
-
-    function showLoginDiagError(message) {
-      const errEl = document.getElementById("loginError");
-      errEl.innerHTML = `
-        <div>${message}</div>
-        <div class="font-mono text-[11px] text-red-900/90 break-words">${formatDiagLine()}</div>
-      `;
-      errEl.classList.remove("hidden");
+    function parseAllowedSkills(pkg) {
+      const u = String(pkg || "ALL").toUpperCase();
+      if (u.includes("ALL")) return ["listening", "reading", "writing", "speaking", "combine"];
+      return u.split(/[,|\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
     }
 
     document.getElementById("studentLoginForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const errEl = document.getElementById("loginError");
       const btn = document.getElementById("loginSubmitBtn");
-      const pass = normalizePass(document.getElementById("studentPassInput").value);
-
+      const inputPass = cleanPass(document.getElementById("studentPassInput").value);
       errEl.classList.add("hidden");
       btn.disabled = true;
       btn.textContent = "Memeriksa...";
 
       try {
-        await loadStudentsSource(true, pass);
-
-        const found = findStudentByPassword(studentsPool, pass);
+        const pool = await loadStudentsFromExcel();
+        const found = pool.find((s) => cleanPass(s.password).toLowerCase() === inputPass.toLowerCase());
 
         if (!found) {
-          const samplePasses = studentsPool.slice(0, 5).map((s) => s.password).filter(Boolean).join(", ");
-          showLoginDiagError(
-            `Password "${pass}" tidak cocok. Contoh di pool: [${samplePasses || "kosong"}]`
-          );
+          errEl.textContent = `Password tidak ditemukan (${pool.length} akun terbaca dari Excel).`;
+          errEl.classList.remove("hidden");
           return;
         }
 
-        const st = normalizeStatus(found.status);
-        if (st !== "aktif" && st !== "active") {
-          showLoginDiagError(`Akun sedang nonaktif (status: "${found.status}"). Hubungi pengajar.`);
+        if (String(found.status).trim().toLowerCase() !== "aktif") {
+          errEl.textContent = "Akun sedang nonaktif.";
+          errEl.classList.remove("hidden");
           return;
         }
 
-        const allowed = normalizePkgList(found.paket_akses);
-        try {
-          sessionStorage.setItem("ielts_auth_token", found.password);
-          sessionStorage.setItem("ielts_student_name", found.nama_siswa || "Siswa");
-          sessionStorage.setItem("ielts_student_package", found.paket_akses || "ALL");
-          sessionStorage.setItem("ielts_student_allowed_skills", JSON.stringify(allowed));
-        } catch {}
-
+        sessionStorage.setItem("ielts_auth_token", found.password);
+        sessionStorage.setItem("ielts_student_name", found.nama_siswa || "Siswa");
+        sessionStorage.setItem("ielts_student_package", found.paket_akses || "ALL");
+        sessionStorage.setItem("ielts_student_allowed_skills", JSON.stringify(parseAllowedSkills(found.paket_akses)));
         window.location.href = "dashboard.html";
       } finally {
         btn.disabled = false;
@@ -317,7 +152,7 @@
       }
     });
 
-    loadStudentsSource(true);
+    loadStudentsFromExcel();
   </script>
 </body>
 </html>
