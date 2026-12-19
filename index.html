@@ -75,7 +75,6 @@
   <!-- ==================== MAIN ==================== -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-7">
 
-    <!-- Ringkasan Nilai Siswa -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -109,7 +108,6 @@
       </div>
     </section>
 
-    <!-- Daftar Paket Tes -->
     <section class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -128,7 +126,6 @@
       <div id="testsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
     </section>
 
-    <!-- Riwayat Percobaan -->
     <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
       <h2 class="text-lg font-extrabold text-slate-900">Riwayat Percobaan Anda</h2>
       <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -170,17 +167,9 @@
     let studentsCache = [];
     let repoManifest = [];
 
-    function readJSON(k, fb = []) {
-      try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; }
-    }
-    function writeJSON(k, v) {
-      localStorage.setItem(k, JSON.stringify(v));
-    }
-
-    function normalizeHref(file) {
-      const clean = String(file || "").trim().replace(/^\/+/, "");
-      return clean || "index.html";
-    }
+    function readJSON(k, fb = []) { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; } }
+    function writeJSON(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+    function normalizeHref(file) { return String(file || "").trim().replace(/^\/+/, "") || "index.html"; }
 
     async function loadStudentsSource() {
       const cached = readJSON(KEYS.EXCEL_CACHE, []);
@@ -189,8 +178,7 @@
         const res = await fetch("passwords.xlsx?v=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
           const wb = XLSX.read(await res.arrayBuffer(), { type: "array" });
-          const sheet = wb.SheetNames[0];
-          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheet]);
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
           const parsed = rows.map(r => ({
             password: String(r.password || "").trim(),
             nama_siswa: String(r.nama_siswa || r.nama || "").trim(),
@@ -202,9 +190,7 @@
             writeJSON(KEYS.EXCEL_CACHE, parsed);
           }
         }
-      } catch {
-        // Pakai cache lokal bila repo belum punya passwords.xlsx
-      }
+      } catch {}
       document.getElementById("studentSourceStatus").textContent =
         studentsCache.length ? `${studentsCache.length} akun siswa siap` : "Mode cache lokal";
     }
@@ -220,9 +206,7 @@
             writeJSON(KEYS.MANIFEST_CACHE, data);
           }
         }
-      } catch {
-        // Fallback ke cache lokal
-      }
+      } catch {}
       renderTestsGrid();
       document.getElementById("manifestStatus").textContent =
         `Sinkron dengan tests-manifest.json (${repoManifest.length} paket tambahan)`;
@@ -280,14 +264,12 @@
       const pkg = sessionStorage.getItem("ielts_student_package") || "ALL";
       const all = getMergedTests().filter(t => activeSkillFilter === "all" || t.skill === activeSkillFilter);
       const grid = document.getElementById("testsGrid");
-
       const badgeMap = {
         listening: "bg-sky-100 text-sky-800",
         reading: "bg-emerald-100 text-emerald-800",
         writing: "bg-amber-100 text-amber-800",
         speaking: "bg-purple-100 text-purple-800"
       };
-
       grid.innerHTML = all.map(t => {
         const allowed = canAccessSkill(pkg, t.skill);
         const href = normalizeHref(t.file);

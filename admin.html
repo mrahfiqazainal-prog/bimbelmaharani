@@ -51,7 +51,7 @@
         <a href="index.html" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">&larr; Portal Siswa</a>
         <div>
           <span class="font-extrabold text-base sm:text-lg tracking-tight">IELTS<span class="text-amber-400">Admin</span></span>
-          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Folder tests/ Aktif</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Folder tests/ + Guard Aktif</span>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -166,12 +166,11 @@
           Status Excel: Belum ada file dimuat.
         </p>
 
-        <!-- GitHub Contents API Auto-Push -->
         <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-950">Sinkronisasi Otomatis ke GitHub</h3>
-              <p class="text-[11px] text-slate-600">Memerlukan fine-grained token dengan izin <strong>Contents: Read and write</strong> (Metadata read-only bawaan).</p>
+              <p class="text-[11px] text-slate-600">Memerlukan fine-grained token dengan izin <strong>Contents: Read and write</strong>.</p>
             </div>
             <button type="button" onclick="pushExcelToGitHub()" id="pushGhBtn" class="text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-lg transition">
               Push passwords.xlsx ke GitHub
@@ -186,7 +185,6 @@
           <p id="ghPushStatus" class="hidden text-xs font-semibold"></p>
         </div>
 
-        <!-- Form Tambah Siswa -->
         <form onsubmit="addStudentToExcel(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end bg-slate-50 p-4 rounded-xl border border-slate-200">
           <div>
             <label class="block text-[11px] font-bold text-slate-600 mb-1">Nama Siswa</label>
@@ -216,7 +214,6 @@
           <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-2 px-4 rounded-lg">+ Simpan</button>
         </form>
 
-        <!-- Tabel User -->
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
@@ -233,12 +230,12 @@
         </div>
       </section>
 
-      <!-- PANEL 3: KELOLA SOAL HTML (FOLDER tests/ + AUTO-NUMBERING + UNPUBLISH) -->
+      <!-- PANEL 3: KELOLA SOAL HTML -->
       <section id="panel-tests" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Input &amp; Kelola Soal HTML (<code>tests/</code>)</h2>
-            <p class="text-xs text-slate-500">Auto-push ke <code>tests/</code> (<code>listening.html</code>, <code>listening1.html</code>, <code>listening2.html</code>, dst.), update <code>tests-manifest.json</code>, dan hapus/unpublish kapan saja.</p>
+            <p class="text-xs text-slate-500">Auto-push ke <code>tests/</code>, auto-patch tombol Dashboard (termasuk <code>onclick</code> &amp; <code>addEventListener</code>), update <code>tests-manifest.json</code>, dan unpublish.</p>
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="syncManifestFromRepoAdmin()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl">Sync Manifest</button>
@@ -279,6 +276,11 @@
           </div>
           <textarea id="testHtmlCode" rows="8" oninput="updateHtmlPreview()" placeholder="Tempel kode HTML soal..." class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50"></textarea>
         </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+          <input type="checkbox" id="autoPatchDashboard" checked class="rounded border-slate-300" />
+          Auto-patch tombol/link Dashboard agar mengarah ke root <code>index.html</code> (anti 404 di <code>/tests/</code>)
+        </label>
 
         <div class="flex flex-wrap gap-2.5">
           <button type="button" onclick="pushHtmlTestToGitHub()" id="pushHtmlGhBtn" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
@@ -756,11 +758,73 @@
       }
     }
 
-    // ==================== SOAL HTML (tests/ + AUTO-NUMBERING + UNPUBLISH) ====================
+    // ==================== SOAL HTML (tests/ + AUTO-PATCH + UNPUBLISH) ====================
     function normalizeTestFilePath(filename) {
       const clean = String(filename || "").trim().replace(/^\/+/, "").replace(/^tests\//i, "");
       const base = clean || "test.html";
       return `${TESTS_DIR}/${base.toLowerCase().endsWith(".html") ? base : `${base}.html`}`;
+    }
+
+    function patchDashboardLinksForTestsFolder(htmlCode) {
+      if (!htmlCode) return htmlCode;
+
+      let patched = htmlCode.replace(
+        /(<a\b[^>]*\bhref\s*=\s*["'])(?:\.\/)?index\.html((?:#|\?)[^"']*)?(["'][^>]*>)/gi,
+        "$1../index.html$2$3"
+      );
+      patched = patched.replace(
+        /((?:window\.)?location(?:\.(?:href|assign|replace))?\s*=\s*["'])(?:\.\/)?index\.html((?:#|\?)[^"']*)?(["'])/gi,
+        "$1../index.html$2$3"
+      );
+      patched = patched.replace(
+        /(location\.(?:assign|replace)\(\s*["'])(?:\.\/)?index\.html((?:#|\?)[^"']*)?(["']\s*\))/gi,
+        "$1../index.html$2$3"
+      );
+
+      const guardMarker = "/* CBT_DASHBOARD_CAPTURE_GUARD */";
+      if (!patched.includes(guardMarker)) {
+        const guardScript = `
+<script>
+${guardMarker}
+(function () {
+  function getRootIndexHref() {
+    const p = window.location.pathname;
+    const rel = (/\\/tests\\/[^/]*$/i.test(p) || p.endsWith("/tests/")) ? "../index.html" : "index.html";
+    return new URL(rel, window.location.href).href;
+  }
+  document.addEventListener("click", function (e) {
+    const target = e.target.closest("a, button, [role='button']");
+    if (!target) return;
+    const text = (target.textContent || "").trim().toLowerCase();
+    const meta = (target.id + " " + target.className + " " + (target.getAttribute("href") || "")).toLowerCase();
+    const isDashboard =
+      target.dataset.action === "dashboard" ||
+      /(^|\\b)(dashboard|kembali|portal|home)(\\b|$)/.test(text) ||
+      /dashboard|index\\.html/.test(meta);
+    if (!isDashboard) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    window.location.assign(getRootIndexHref());
+  }, true);
+})();
+</script>`;
+        if (/<\/body>/i.test(patched)) {
+          patched = patched.replace(/<\/body>/i, `${guardScript}\n</body>`);
+        } else {
+          patched += guardScript;
+        }
+      }
+      return patched;
+    }
+
+    function getPreparedHtmlCode() {
+      const raw = document.getElementById("testHtmlCode").value;
+      const shouldPatch = document.getElementById("autoPatchDashboard")?.checked !== false;
+      const finalHtml = shouldPatch ? patchDashboardLinksForTestsFolder(raw) : raw;
+      if (shouldPatch && finalHtml !== raw) {
+        document.getElementById("testHtmlCode").value = finalHtml;
+      }
+      return finalHtml;
     }
 
     async function fetchRepoManifest(gh) {
@@ -786,7 +850,6 @@
         refreshKPIs();
         return;
       }
-
       try {
         const items = await fetchRepoManifest(gh);
         writeJSON(KEYS.MANIFEST_CACHE, items);
@@ -806,7 +869,6 @@
       const manifest = readJSON(KEYS.MANIFEST_CACHE, []);
       const localCustom = readJSON(KEYS.CUSTOM_TESTS, []);
       const map = new Map();
-
       manifest.forEach(t => {
         const path = normalizeTestFilePath(t.file);
         map.set(path.toLowerCase(), { ...t, file: path, inManifest: true, inLocal: false });
@@ -824,10 +886,8 @@
       const localFiles = readJSON(KEYS.CUSTOM_TESTS, []).map(t => normalizeTestFilePath(t.file).toLowerCase());
       const remoteFiles = existingFiles.map(f => normalizeTestFilePath(f).toLowerCase());
       const used = new Set([...localFiles, ...remoteFiles]);
-
       const basePath = `${TESTS_DIR}/${base}.html`;
       if (!used.has(basePath)) return basePath;
-
       let idx = 1;
       while (used.has(`${TESTS_DIR}/${base}${idx}.html`)) idx++;
       return `${TESTS_DIR}/${base}${idx}.html`;
@@ -879,7 +939,7 @@
     async function pushHtmlTestToGitHub() {
       const title = document.getElementById("testTitle").value.trim();
       const skill = document.getElementById("testSkill").value;
-      const htmlCode = document.getElementById("testHtmlCode").value;
+      const htmlCode = getPreparedHtmlCode();
       const statusEl = document.getElementById("htmlGhStatus");
       const btn = document.getElementById("pushHtmlGhBtn");
 
@@ -995,7 +1055,7 @@
       const title = document.getElementById("testTitle").value.trim();
       const skill = document.getElementById("testSkill").value;
       const filePath = normalizeTestFilePath(document.getElementById("testFilename").value || skill);
-      const htmlCode = document.getElementById("testHtmlCode").value;
+      const htmlCode = getPreparedHtmlCode();
       if (!title || !htmlCode.trim()) return alert("Lengkapi judul dan kode HTML.");
       const list = readJSON(KEYS.CUSTOM_TESTS, []).filter(x => normalizeTestFilePath(x.file) !== filePath);
       list.push({ id: "html-" + Date.now(), title, skill, duration: "CBT Custom", file: filePath, htmlCode, custom: true });
@@ -1007,7 +1067,7 @@
 
     function downloadHtmlTest() {
       const filePath = normalizeTestFilePath(document.getElementById("testFilename").value || "soal.html");
-      const code = document.getElementById("testHtmlCode").value;
+      const code = getPreparedHtmlCode();
       if (!code.trim()) return alert("Kode HTML kosong.");
       triggerDownload(filePath.split("/").pop(), code, "text/html;charset=utf-8;");
     }
@@ -1049,10 +1109,8 @@
         ...readJSON(KEYS.RECAP, []).map(r => r.nama).filter(Boolean)
       ]);
       dl.innerHTML = [...names].map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
-
       const existing = readJSON(KEYS.RECAP, []).find(r => r.nama.toLowerCase() === prefillName.toLowerCase());
       const base = existing && existing.speaking && existing.speaking !== "-" ? existing.speaking : "7.0";
-
       document.getElementById("spkStudentName").value = prefillName;
       document.getElementById("spkFC").value = base;
       document.getElementById("spkLR").value = base;
@@ -1082,7 +1140,6 @@
       const bandStr = computeSpeakingBand();
       const note = document.getElementById("spkNote").value.trim();
       const now = new Date().toLocaleString("id-ID");
-
       const logs = readJSON(KEYS.LOGS, []);
       const attempt = logs.filter(x => x.nama.toLowerCase() === nama.toLowerCase() && x.skill === "speaking").length + 1;
       logs.unshift({
@@ -1091,7 +1148,6 @@
         evaluatedBy: "Guru / Examiner", note, submittedAt: now
       });
       writeJSON(KEYS.LOGS, logs);
-
       const recap = readJSON(KEYS.RECAP, []);
       const idx = recap.findIndex(r => r.nama.toLowerCase() === nama.toLowerCase());
       const cur = idx >= 0 ? { ...recap[idx] } : { nama, listening: "-", reading: "-", writing: "-", speaking: "-", overall: "-", attemptsCount: 0 };
@@ -1101,7 +1157,6 @@
       cur.updatedAt = now;
       if (idx >= 0) recap[idx] = cur; else recap.unshift(cur);
       writeJSON(KEYS.RECAP, recap);
-
       closeSpeakingEvalModal();
       refreshAllAdmin();
     }
@@ -1115,11 +1170,9 @@
       document.getElementById("kpiAttempts").textContent = logs.length;
       document.getElementById("kpiTests").textContent = 4 + publishedTests.length;
       document.getElementById("kpiAvgBand").textContent = avgOfField(recap, "overall");
-
       document.getElementById("overviewRecentLogs").innerHTML = logs.length
         ? logs.slice(0, 5).map(l => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${l.nama} • ${l.testTitle} (#${l.attempt})</span><span class="font-extrabold text-blue-900">Band ${l.bandScore}</span></div>`).join("")
         : `<p class="text-slate-400">Belum ada submit.</p>`;
-
       document.getElementById("overviewCustomTests").innerHTML = publishedTests.length
         ? publishedTests.slice(0, 5).map(t => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${t.title}</span><span class="font-mono text-[11px]">${normalizeTestFilePath(t.file)}</span></div>`).join("")
         : `<p class="text-slate-400">Belum ada soal HTML di tests/.</p>`;
@@ -1155,7 +1208,6 @@
       const w = document.getElementById("recapW").value;
       const s = document.getElementById("recapS").value;
       const fmt = v => v === "" ? "-" : parseFloat(v).toFixed(1);
-
       const recap = readJSON(KEYS.RECAP, []);
       const prev = recap.find(x => x.nama.toLowerCase() === nama.toLowerCase() || (orig && x.nama.toLowerCase() === orig));
       const filtered = recap.filter(x => x.nama.toLowerCase() !== nama.toLowerCase() && (!orig || x.nama.toLowerCase() !== orig));
@@ -1184,11 +1236,9 @@
       document.getElementById("repAvgR").textContent = avgOfField(recap, "reading");
       document.getElementById("repAvgW").textContent = avgOfField(recap, "writing");
       document.getElementById("repAvgS").textContent = avgOfField(recap, "speaking");
-
       const q = (document.getElementById("reportSearchInput")?.value || "").toLowerCase().trim();
       const sk = document.getElementById("reportSkillFilter")?.value || "all";
       const logs = readJSON(KEYS.LOGS, []).filter(l => (sk === "all" || l.skill === sk) && (!q || l.nama.toLowerCase().includes(q) || l.testTitle.toLowerCase().includes(q)));
-
       document.getElementById("reportsTableBody").innerHTML = logs.length
         ? logs.map(l => `<tr><td class="py-3 px-4 font-bold">${l.nama}</td><td class="py-3 px-4">${l.testTitle}</td><td class="py-3 px-3 text-center uppercase text-xs font-bold">${l.skill}</td><td class="py-3 px-3 text-center font-semibold">#${l.attempt}</td><td class="py-3 px-3 text-center font-extrabold text-blue-900">${l.bandScore}</td><td class="py-3 px-4 text-xs text-slate-500">${l.submittedAt}</td></tr>`).join("")
         : `<tr><td colspan="6" class="py-7 text-center text-slate-400">Belum ada laporan hasil.</td></tr>`;

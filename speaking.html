@@ -13,11 +13,10 @@
 </head>
 <body class="min-h-screen flex flex-col pb-16">
 
-  <!-- ==================== HEADER CBT ==================== -->
   <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
     <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+        <a href="index.html" data-action="dashboard" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">
           &larr; Dashboard
         </a>
         <div>
@@ -40,7 +39,6 @@
       </div>
     </div>
 
-    <!-- Part Tabs (Hanya Part 1–3) -->
     <div class="bg-white text-slate-700 border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto">
         <button onclick="switchPart(1)" id="tab-p-1" class="part-tab-active px-5 py-2.5 text-xs sm:text-sm font-bold border-r border-slate-200 whitespace-nowrap">Part 1 (Interview)</button>
@@ -50,7 +48,6 @@
     </div>
   </header>
 
-  <!-- ==================== BANNER KONFIRMASI ==================== -->
   <div id="doneBanner" class="hidden max-w-5xl w-full mx-auto mt-6 px-4">
     <div class="bg-blue-950 text-white rounded-2xl p-6 shadow-lg border border-blue-800 flex flex-col md:flex-row items-center justify-between gap-4">
       <div>
@@ -62,23 +59,19 @@
         <button type="button" onclick="resetSpeakingSession()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl transition">
           Ulangi Sesi
         </button>
-        <a href="index.html" class="bg-white text-blue-950 font-bold text-sm px-5 py-3 rounded-xl hover:bg-slate-100 transition">
+        <a href="index.html" data-action="dashboard" class="bg-white text-blue-950 font-bold text-sm px-5 py-3 rounded-xl hover:bg-slate-100 transition">
           Kembali ke Dashboard
         </a>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
-
-    <!-- PART 1 -->
     <section id="part-1" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5 text-sm">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Speaking Part 1</span>
         <h2 class="text-xl font-extrabold text-slate-900 mt-1">Introduction, Work/Study &amp; Sport</h2>
       </div>
-
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <h3 class="font-bold text-slate-900">Work</h3>
@@ -99,7 +92,6 @@
           </ul>
         </div>
       </div>
-
       <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-200 space-y-2">
         <h3 class="font-bold text-blue-950">Topic: Sport</h3>
         <ul class="list-disc list-inside text-slate-800 space-y-1 text-xs sm:text-sm">
@@ -109,20 +101,15 @@
           <li>Do you participate in any sports at the moment? [Which ones?]</li>
         </ul>
       </div>
-
       <div>
         <label for="notesPart1" class="block text-xs font-bold text-slate-700 mb-1">Catatan Poin Part 1 (Draft lokal saja)</label>
         <textarea id="notesPart1" rows="3" class="w-full border border-slate-300 rounded-lg p-3 text-sm" placeholder="Catatan poin jawaban Anda..."></textarea>
       </div>
-
       <div class="flex justify-end">
-        <button type="button" onclick="switchPart(2)" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-5 py-2.5 rounded-lg">
-          Lanjut ke Part 2 &rarr;
-        </button>
+        <button type="button" onclick="switchPart(2)" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-5 py-2.5 rounded-lg">Lanjut ke Part 2 &rarr;</button>
       </div>
     </section>
 
-    <!-- PART 2 -->
     <section id="part-2" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5 text-sm">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -130,15 +117,10 @@
           <h2 class="text-xl font-extrabold text-slate-900 mt-1">Candidate Task Card</h2>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="runCountdown('Persiapan Part 2', 60)" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg">
-            Persiapan (1:00)
-          </button>
-          <button type="button" onclick="runCountdown('Bicara Part 2', 120)" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-3.5 py-2 rounded-lg">
-            Bicara (2:00)
-          </button>
+          <button type="button" onclick="runCountdown('Persiapan Part 2', 60)" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg">Persiapan (1:00)</button>
+          <button type="button" onclick="runCountdown('Bicara Part 2', 120)" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-3.5 py-2 rounded-lg">Bicara (2:00)</button>
         </div>
       </div>
-
       <div class="p-5 rounded-xl border-2 border-slate-800 bg-amber-50/40 space-y-2.5">
         <p class="font-bold text-slate-900">Describe a special event (e.g. a festival, carnival or other celebration) that takes place in your country.</p>
         <p class="text-slate-700 font-medium">You should say:</p>
@@ -149,25 +131,21 @@
           <li>and explain why the event is special.</li>
         </ul>
       </div>
-
       <div>
         <label for="notesPart2" class="block text-xs font-bold text-slate-700 mb-1">Scratchpad Persiapan 1 Menit</label>
         <textarea id="notesPart2" rows="4" class="w-full border border-slate-300 rounded-lg p-3 text-sm" placeholder="Catat poin utama monolog..."></textarea>
       </div>
-
       <div class="flex justify-between">
         <button type="button" onclick="switchPart(1)" class="border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs px-4 py-2 rounded-lg">&larr; Part 1</button>
         <button type="button" onclick="switchPart(3)" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-5 py-2.5 rounded-lg">Lanjut ke Part 3 &rarr;</button>
       </div>
     </section>
 
-    <!-- PART 3 -->
     <section id="part-3" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5 text-sm">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Speaking Part 3</span>
         <h2 class="text-xl font-extrabold text-slate-900 mt-1">Two-way Discussion</h2>
       </div>
-
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <h3 class="font-bold text-slate-900">Celebrations for families and friends</h3>
@@ -186,13 +164,11 @@
           </ul>
         </div>
       </div>
-
       <div class="flex justify-between">
         <button type="button" onclick="switchPart(2)" class="border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs px-4 py-2 rounded-lg">&larr; Part 2</button>
         <button type="button" onclick="finishSpeakingSession()" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-5 py-2.5 rounded-lg">Selesai Sesi</button>
       </div>
     </section>
-
   </main>
 
   <script>
@@ -248,6 +224,16 @@
       document.getElementById("doneBanner").classList.add("hidden");
       switchPart(1);
     }
+
+    document.addEventListener("click", function (e) {
+      const target = e.target.closest("a[data-action='dashboard'], a[href$='index.html']");
+      if (!target) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const p = window.location.pathname;
+      const rel = (/\/tests\/[^/]*$/i.test(p) || p.endsWith("/tests/")) ? "../index.html" : "index.html";
+      window.location.assign(new URL(rel, window.location.href).href);
+    }, true);
   </script>
 </body>
 </html>
