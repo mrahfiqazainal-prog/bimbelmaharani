@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Listening CBT — Test 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .cbt-input {
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      background: #fff;
+      min-width: 140px;
+    }
+    .cbt-input:focus { outline: none; border-color: #1e3a8a; box-shadow: 0 0 0 3px rgba(30,58,138,0.15); }
+    .cbt-select { border: 1.5px solid #94a3b8; border-radius: 6px; padding: 4px 8px; font-weight: 700; background: #fff; }
+    .nav-btn { width: 30px; height: 30px; font-size: 11px; font-weight: 700; border-radius: 6px; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+    .nav-btn.answered { background: #1e3a8a; color: #fff; border-color: #1e3a8a; }
+    .nav-btn.correct { background: #16a34a !important; color: #fff !important; border-color: #16a34a !important; }
+    .nav-btn.wrong { background: #dc2626 !important; color: #fff !important; border-color: #dc2626 !important; }
+    .part-tab-active { background-color: #1e3a8a; color: #fff; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- ==================== HEADER CBT ==================== -->
+  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700">&larr; Dashboard</a>
+        <div>
+          <h1 id="headerTitle" class="font-bold text-sm sm:text-base leading-tight">IELTS CBT</h1>
+          <p class="text-[11px] text-slate-400">
+            Kandidat: <span id="candidateName" class="text-white font-semibold">Siswa</span>
+            &bull; Percobaan #<span id="attemptBadge" class="text-sky-300 font-semibold">1</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Audio Bar (otomatis tersembunyi jika skill !== 'listening') -->
+      <div id="audioBar" class="hidden items-center gap-2.5 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700 w-full lg:w-auto justify-between">
+        <span class="text-xs font-semibold text-sky-400 whitespace-nowrap">🎧 Audio:</span>
+        <div class="rounded-lg overflow-hidden bg-slate-900 w-64 sm:w-80 shrink-0">
+          <iframe id="mainDrivePlayer" src="" class="block border-0 w-full" height="88" allow="autoplay"></iframe>
+        </div>
+        <button type="button" onclick="toggleBackupPanel()" class="text-xs font-semibold bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-lg text-slate-100 whitespace-nowrap">Cadangan</button>
+      </div>
+
+      <div class="flex items-center gap-3 ml-auto lg:ml-0">
+        <div class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-center">
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Sisa Waktu</span>
+          <span id="timerDisplay" class="font-mono font-bold text-amber-400 text-base">30:00</span>
+        </div>
+        <button id="submitBtn" onclick="submitTest()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow">Selesai &amp; Nilai</button>
+      </div>
+    </div>
+
+    <!-- Panel Cadangan Audio -->
+    <div id="backupAudioPanel" class="hidden bg-slate-800 border-t border-slate-700 py-2.5 px-4">
+      <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+        <span class="text-slate-200"><strong class="text-amber-400">Opsi Cadangan:</strong> Buka audio di tab baru jika player utama bermasalah.</span>
+        <div class="flex gap-2">
+          <a id="backupAudioLink" href="#" target="_blank" rel="noopener noreferrer" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold px-3 py-1.5 rounded-lg">Buka di Tab Baru ↗</a>
+          <button type="button" onclick="reloadMainPlayer()" class="bg-slate-700 hover:bg-slate-600 text-slate-100 font-semibold px-3 py-1.5 rounded-lg">Muat Ulang</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Section -->
+    <div class="bg-white text-slate-700 border-b border-slate-200">
+      <div id="sectionTabs" class="max-w-7xl mx-auto px-4 flex overflow-x-auto"></div>
+    </div>
+  </header>
+
+  <!-- ==================== BANNER HASIL + RETAKE ==================== -->
+  <div id="resultBanner" class="hidden max-w-5xl w-full mx-auto mt-6 px-4">
+    <div class="bg-blue-950 text-white rounded-2xl p-6 shadow-lg border border-blue-800 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div>
+        <span class="text-xs uppercase tracking-wider text-sky-300 font-bold">Hasil Simulasi (Tersinkron ke Admin)</span>
+        <h2 class="text-2xl font-bold mt-1">Skor Benar: <span id="rawScoreText" class="text-emerald-400">0</span> / <span id="maxScoreText">40</span></h2>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="bg-blue-900 border border-blue-700 px-5 py-3 rounded-xl text-center">
+          <span class="text-xs text-blue-200 block">Estimated Band</span>
+          <span id="bandScoreText" class="text-3xl font-extrabold text-amber-400">0.0</span>
+        </div>
+        <button type="button" onclick="retakeTest()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl">Ulangi Tes</button>
+        <a href="index.html" class="bg-white text-blue-950 font-bold text-sm px-5 py-3 rounded-xl">Lihat Nilai</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AREA SOAL (SECTION 1-4) ==================== -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- AI MENGISI SOAL DI DALAM SECTION 1 s.d. SECTION 4 -->
+
+    <section id="section-1" class="space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4 text-sm">
+        <h2 class="text-lg font-bold text-slate-900 border-b pb-2">Section 1 • Questions 1–10</h2>
+        <p class="text-slate-600">Questions 1–5: Complete the booking form. Write <strong>NO MORE THAN TWO WORDS AND/OR A NUMBER</strong> for each answer.</p>
+        <div class="rounded-xl border bg-slate-50 p-4 space-y-3">
+          <h3 class="font-bold text-slate-800">Riverside Community Centre — Course Registration</h3>
+          <p>Course: <strong>Photography for Beginners</strong></p>
+          <p>1. Applicant’s full name: <input type="text" id="q1" data-q="1" class="cbt-input" aria-label="Question 1"><span id="fb-1" class="text-xs font-bold ml-2"></span></p>
+          <p>2. Preferred course day: <input type="text" id="q2" data-q="2" class="cbt-input" aria-label="Question 2"><span id="fb-2" class="text-xs font-bold ml-2"></span></p>
+          <p>3. Course start date: <input type="text" id="q3" data-q="3" class="cbt-input" aria-label="Question 3"><span id="fb-3" class="text-xs font-bold ml-2"></span></p>
+          <p>4. Amount of deposit: £ <input type="text" id="q4" data-q="4" class="cbt-input" aria-label="Question 4"><span id="fb-4" class="text-xs font-bold ml-2"></span></p>
+          <p>5. Bring your own: <input type="text" id="q5" data-q="5" class="cbt-input" aria-label="Question 5"><span id="fb-5" class="text-xs font-bold ml-2"></span></p>
+        </div>
+        <p class="text-slate-600">Questions 6–10: Choose the correct answer, A, B or C.</p>
+        <div class="space-y-4">
+          <div class="p-4 rounded-xl border bg-slate-50"><p class="font-bold mb-2">6. Where will the first class take place? <span id="fb-6" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q6" value="A" data-q="6"> A. In the main hall</label>
+            <label class="block"><input type="radio" name="q6" value="B" data-q="6"> B. In the art studio</label>
+            <label class="block"><input type="radio" name="q6" value="C" data-q="6"> C. In the computer room</label></div>
+          <div class="p-4 rounded-xl border bg-slate-50"><p class="font-bold mb-2">7. What is included in the course fee? <span id="fb-7" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q7" value="A" data-q="7"> A. Printed course notes</label>
+            <label class="block"><input type="radio" name="q7" value="B" data-q="7"> B. A memory card</label>
+            <label class="block"><input type="radio" name="q7" value="C" data-q="7"> C. Camera hire</label></div>
+          <div class="p-4 rounded-xl border bg-slate-50"><p class="font-bold mb-2">8. How can applicants pay the remaining fee? <span id="fb-8" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q8" value="A" data-q="8"> A. By cash only</label>
+            <label class="block"><input type="radio" name="q8" value="B" data-q="8"> B. By card or bank transfer</label>
+            <label class="block"><input type="radio" name="q8" value="C" data-q="8"> C. By cheque only</label></div>
+          <div class="p-4 rounded-xl border bg-slate-50"><p class="font-bold mb-2">9. What should students do if they need to cancel? <span id="fb-9" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q9" value="A" data-q="9"> A. Contact the tutor directly</label>
+            <label class="block"><input type="radio" name="q9" value="B" data-q="9"> B. Complete an online form</label>
+            <label class="block"><input type="radio" name="q9" value="C" data-q="9"> C. Visit the centre in person</label></div>
+          <div class="p-4 rounded-xl border bg-slate-50"><p class="font-bold mb-2">10. What will students receive after the final class? <span id="fb-10" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q10" value="A" data-q="10"> A. A printed certificate</label>
+            <label class="block"><input type="radio" name="q10" value="B" data-q="10"> B. A free camera bag</label>
+            <label class="block"><input type="radio" name="q10" value="C" data-q="10"> C. A portfolio review</label></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="section-2" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4 text-sm">
+        <h2 class="text-lg font-bold text-slate-900 border-b pb-2">Section 2 • Questions 11–20</h2>
+        <p class="text-slate-600">You will hear a guide giving information about a new public park. Questions 11–15: Choose the correct answer, A, B or C.</p>
+        <div class="space-y-4">
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">11. What was the site used for before the park was built? <span id="fb-11" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q11" value="A" data-q="11"> A. A railway station</label><label class="block"><input type="radio" name="q11" value="B" data-q="11"> B. A factory</label><label class="block"><input type="radio" name="q11" value="C" data-q="11"> C. A sports ground</label></div>
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">12. Which feature is designed especially for younger children? <span id="fb-12" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q12" value="A" data-q="12"> A. The climbing wall</label><label class="block"><input type="radio" name="q12" value="B" data-q="12"> B. The water garden</label><label class="block"><input type="radio" name="q12" value="C" data-q="12"> C. The discovery trail</label></div>
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">13. When is the outdoor market held? <span id="fb-13" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q13" value="A" data-q="13"> A. Every Friday</label><label class="block"><input type="radio" name="q13" value="B" data-q="13"> B. Every Saturday</label><label class="block"><input type="radio" name="q13" value="C" data-q="13"> C. Every Sunday</label></div>
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">14. What is the main purpose of the glass building? <span id="fb-14" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q14" value="A" data-q="14"> A. A café</label><label class="block"><input type="radio" name="q14" value="B" data-q="14"> B. An exhibition space</label><label class="block"><input type="radio" name="q14" value="C" data-q="14"> C. A visitor information centre</label></div>
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">15. What does the guide recommend visitors bring? <span id="fb-15" class="ml-2"></span></p>
+            <label class="block"><input type="radio" name="q15" value="A" data-q="15"> A. Comfortable shoes</label><label class="block"><input type="radio" name="q15" value="B" data-q="15"> B. A picnic blanket</label><label class="block"><input type="radio" name="q15" value="C" data-q="15"> C. A reusable water bottle</label></div>
+        </div>
+        <p class="text-slate-600">Questions 16–20: Match each facility with its location. Choose A–E.</p>
+        <div class="rounded-xl border p-4 bg-slate-50 space-y-3">
+          <p class="font-semibold">Locations</p><p>A. beside the north entrance</p><p>B. behind the visitor centre</p><p>C. in the eastern corner</p><p>D. next to the lake</p><p>E. at the southern end</p>
+          <div class="grid md:grid-cols-2 gap-3">
+            <label>16. Bicycle rental <select id="q16" data-q="16" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select><span id="fb-16" class="ml-2"></span></label>
+            <label>17. Picnic area <select id="q17" data-q="17" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select><span id="fb-17" class="ml-2"></span></label>
+            <label>18. Community garden <select id="q18" data-q="18" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select><span id="fb-18" class="ml-2"></span></label>
+            <label>19. First-aid point <select id="q19" data-q="19" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select><span id="fb-19" class="ml-2"></span></label>
+            <label>20. Outdoor stage <select id="q20" data-q="20" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option></select><span id="fb-20" class="ml-2"></span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="section-3" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4 text-sm">
+        <h2 class="text-lg font-bold text-slate-900 border-b pb-2">Section 3 • Questions 21–30</h2>
+        <p class="text-slate-600">Two students are discussing a research project about urban gardening. Questions 21–25: Choose the correct answer, A, B or C.</p>
+        <div class="space-y-4">
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">21. What first interested Maya in urban gardening? <span id="fb-21" class="ml-2"></span></p><label class="block"><input type="radio" name="q21" value="A" data-q="21"> A. A school project</label><label class="block"><input type="radio" name="q21" value="B" data-q="21"> B. A television programme</label><label class="block"><input type="radio" name="q21" value="C" data-q="21"> C. Her neighbour’s garden</label></div>
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">22. Why did the students reject the first research location? <span id="fb-22" class="ml-2"></span></p><label class="block"><input type="radio" name="q22" value="A" data-q="22"> A. It was too far away</label><label class="block"><input type="radio" name="q22" value="B" data-q="22"> B. The site was already being redeveloped</label><label class="block"><input type="radio" name="q22" value="C" data-q="22"> C. They could not contact the owner</label></div>
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">23. What does Daniel say is the biggest benefit of shared gardens? <span id="fb-23" class="ml-2"></span></p><label class="block"><input type="radio" name="q23" value="A" data-q="23"> A. They reduce household expenses</label><label class="block"><input type="radio" name="q23" value="B" data-q="23"> B. They improve neighbourhood relationships</label><label class="block"><input type="radio" name="q23" value="C" data-q="23"> C. They provide exercise facilities</label></div>
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">24. Which method will they use to collect quantitative data? <span id="fb-24" class="ml-2"></span></p><label class="block"><input type="radio" name="q24" value="A" data-q="24"> A. Online questionnaires</label><label class="block"><input type="radio" name="q24" value="B" data-q="24"> B. Recorded interviews</label><label class="block"><input type="radio" name="q24" value="C" data-q="24"> C. Photographs</label></div>
+          <div class="p-4 border rounded-xl bg-slate-50"><p class="font-bold">25. When do they plan to visit the garden? <span id="fb-25" class="ml-2"></span></p><label class="block"><input type="radio" name="q25" value="A" data-q="25"> A. Monday morning</label><label class="block"><input type="radio" name="q25" value="B" data-q="25"> B. Wednesday afternoon</label><label class="block"><input type="radio" name="q25" value="C" data-q="25"> C. Friday afternoon</label></div>
+        </div>
+        <p class="text-slate-600">Questions 26–30: What does each student say about the following aspects of the project? Choose A–F.</p>
+        <div class="rounded-xl border p-4 bg-slate-50 space-y-3">
+          <p><strong>A.</strong> It needs more detailed planning</p><p><strong>B.</strong> It may be difficult to measure accurately</p><p><strong>C.</strong> It is the most interesting part</p><p><strong>D.</strong> It should be completed earlier</p><p><strong>E.</strong> It requires permission from the council</p><p><strong>F.</strong> It could be useful for future students</p>
+          <div class="grid md:grid-cols-2 gap-3">
+            <label>26. Choosing suitable plants <select id="q26" data-q="26" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select><span id="fb-26" class="ml-2"></span></label>
+            <label>27. Measuring the amount of food produced <select id="q27" data-q="27" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select><span id="fb-27" class="ml-2"></span></label>
+            <label>28. Interviewing local residents <select id="q28" data-q="28" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select><span id="fb-28" class="ml-2"></span></label>
+            <label>29. Writing the final report <select id="q29" data-q="29" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select><span id="fb-29" class="ml-2"></span></label>
+            <label>30. Sharing the research findings <select id="q30" data-q="30" class="cbt-select"><option value="">Choose</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select><span id="fb-30" class="ml-2"></span></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <section id="section-4" class="hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4 text-sm">
+        <h2 class="text-lg font-bold text-slate-900 border-b pb-2">Section 4 • Questions 31–40</h2>
+        <p class="text-slate-600">You will hear a lecture about the development of sustainable architecture. Complete the notes below. Write <strong>NO MORE THAN TWO WORDS</strong> for each answer.</p>
+        <div class="rounded-xl border bg-slate-50 p-4 space-y-3">
+          <h3 class="font-bold text-slate-800">Sustainable Architecture: Key Developments</h3>
+          <p><strong>Early approaches</strong></p>
+          <p>31. Traditional buildings often used locally available <input type="text" id="q31" data-q="31" class="cbt-input"><span id="fb-31" class="ml-2"></span> to reduce transport costs.</p>
+          <p>32. Thick walls helped to maintain a stable indoor <input type="text" id="q32" data-q="32" class="cbt-input"><span id="fb-32" class="ml-2"></span>.</p>
+          <p><strong>Modern design principles</strong></p>
+          <p>33. Architects increasingly consider a building’s entire <input type="text" id="q33" data-q="33" class="cbt-input"><span id="fb-33" class="ml-2"></span>.</p>
+          <p>34. A well-positioned window can maximise natural <input type="text" id="q34" data-q="34" class="cbt-input"><span id="fb-34" class="ml-2"></span>.</p>
+          <p>35. Green roofs can absorb rainwater and support local <input type="text" id="q35" data-q="35" class="cbt-input"><span id="fb-35" class="ml-2"></span>.</p>
+          <p><strong>Technology and future challenges</strong></p>
+          <p>36. Smart systems can adjust heating according to room <input type="text" id="q36" data-q="36" class="cbt-input"><span id="fb-36" class="ml-2"></span>.</p>
+          <p>37. One difficulty is the initial <input type="text" id="q37" data-q="37" class="cbt-input"><span id="fb-37" class="ml-2"></span> of advanced equipment.</p>
+          <p>38. Reusing old buildings can reduce construction <input type="text" id="q38" data-q="38" class="cbt-input"><span id="fb-38" class="ml-2"></span>.</p>
+          <p>39. Future architects will need stronger skills in data analysis and <input type="text" id="q39" data-q="39" class="cbt-input"><span id="fb-39" class="ml-2"></span>.</p>
+          <p>40. The lecturer concludes that sustainability should be treated as a basic design <input type="text" id="q40" data-q="40" class="cbt-input"><span id="fb-40" class="ml-2"></span>.</p>
+        </div>
+      </div>
+    </section>
+
+
+  </main>
+
+  <!-- ==================== PALETTE BAWAH ==================== -->
+  <footer class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-300 shadow-lg z-30 py-2.5 px-4">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div id="questionPalette" class="flex items-center gap-1 overflow-x-auto py-1"></div>
+      <div class="hidden sm:flex items-center gap-2 shrink-0">
+        <button onclick="prevSection()" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-slate-300 hover:bg-slate-100">&larr; Prev</button>
+        <button onclick="nextSection()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-900 text-white hover:bg-blue-950">Next &rarr;</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== KONFIGURASI PAKET TES (AI HANYA EDIT BAGIAN INI) ==================== -->
+  <script>
+    const TEST_CONFIG = {
+      testId: "ielts-listening-test-2",
+      testTitle: "IELTS Listening CBT — Test 2",
+      skill: "listening",
+      durationMinutes: 30,
+      totalQuestions: 40,
+      sections: [
+        { id: 1, label: "Section 1 (Q1–10)", startQ: 1, endQ: 10 },
+        { id: 2, label: "Section 2 (Q11–20)", startQ: 11, endQ: 20 },
+        { id: 3, label: "Section 3 (Q21–30)", startQ: 21, endQ: 30 },
+        { id: 4, label: "Section 4 (Q31–40)", startQ: 31, endQ: 40 }
+      ],
+      driveAudioId: ""
+    };
+
+    const ANSWER_KEY = {
+      1: ["olivia grant"],
+      2: ["thursday"],
+      3: ["12 june", "12th june"],
+      4: ["40", "£40"],
+      5: ["camera"],
+      6: ["B"],
+      7: ["A"],
+      8: ["B"],
+      9: ["B"],
+      10: ["C"],
+      11: ["B"],
+      12: ["C"],
+      13: ["B"],
+      14: ["C"],
+      15: ["A"],
+      16: ["A"],
+      17: ["D"],
+      18: ["C"],
+      19: ["B"],
+      20: ["E"],
+      21: ["C"],
+      22: ["B"],
+      23: ["B"],
+      24: ["A"],
+      25: ["C"],
+      26: ["A"],
+      27: ["B"],
+      28: ["C"],
+      29: ["D"],
+      30: ["F"],
+      31: ["materials", "building materials"],
+      32: ["temperature"],
+      33: ["life cycle", "lifecycle"],
+      34: ["daylight", "natural light"],
+      35: ["wildlife"],
+      36: ["occupancy"],
+      37: ["cost"],
+      38: ["waste"],
+      39: ["environmental modelling", "environmental modeling"],
+      40: ["principle"]
+    };
+  </script>
+
+
+  <!--
+  ============================================================
+  TEACHER AUDIO SCRIPTS — NOT DISPLAYED TO CANDIDATES
+  The Drive audio ID is intentionally blank. Upload/record these
+  scripts as audio, place the audio file in Google Drive, and put
+  its file ID in TEST_CONFIG.driveAudioId.
+  ============================================================
+
+  SECTION 1 SCRIPT
+  Receptionist: Good morning, Riverside Community Centre. How can I help?
+  Caller: I'd like to register for the Photography for Beginners course.
+  Receptionist: Certainly. Can I have your full name?
+  Caller: Olivia Grant. That's Olivia, O-L-I-V-I-A, and Grant.
+  Receptionist: Thank you. We have classes on Tuesday and Thursday evenings.
+  Caller: Thursday would be better for me.
+  Receptionist: The next course starts on 12 June. The fee is £120, and we ask for a £40 deposit.
+  Caller: Fine. Do I need to bring anything?
+  Receptionist: Please bring your own camera. Printed course notes are included in the fee.
+  Caller: Where is the first class?
+  Receptionist: It will be in the art studio, on the first floor. The computer room is used for the editing session later in the course.
+  Caller: Is camera hire included?
+  Receptionist: No, but you won't need to hire one if you bring your own. You can pay the balance by card or bank transfer.
+  Caller: What if I need to cancel?
+  Receptionist: Please complete the cancellation form on our website at least seven days beforehand.
+  Caller: And do we get a certificate?
+  Receptionist: We don't issue certificates, but every student receives an individual portfolio review after the final class.
+
+  SECTION 2 SCRIPT
+  Guide: Welcome to Greenford Park. This site was once a large factory, which closed twenty years ago. The council has transformed it into a public green space. Families with young children often start at the discovery trail, which has simple nature activities. Older children may prefer the climbing wall. The outdoor market takes place every Saturday near the central lawn. The glass building beside the north entrance is the visitor information centre; the café is in a separate brick building.
+  Visitors should wear comfortable shoes because some paths are uneven. You can find the bicycle rental point beside the north entrance. The picnic area is next to the lake. The community garden is in the eastern corner. The first-aid point is behind the visitor centre, and the outdoor stage is at the southern end of the park.
+
+  SECTION 3 SCRIPT
+  Maya: I became interested in urban gardening when I saw my neighbour growing vegetables on a small balcony. It made me realise that you don't need a large space.
+  Daniel: I read about it for a school project, but I agree that the community aspect is important.
+  Maya: Our first idea was to study the garden near the station, but it is being redeveloped, so we couldn't use it.
+  Daniel: The shared garden we found is much better. In my view, the greatest benefit is that people who might never meet become friends and help one another.
+  Maya: We need both qualitative and quantitative data. Let's use online questionnaires for numerical responses and interviews for personal experiences.
+  Daniel: Good. We can visit this Friday afternoon. I have a lecture on Wednesday.
+  Maya: We should plan the plant selection more carefully; different species need different conditions. Measuring the exact amount of food produced may be difficult because harvests happen at different times.
+  Daniel: Interviewing residents will be the most enjoyable part. We should finish the report earlier than planned so we have time to check it.
+  Maya: And the findings could be useful for next year's students, so let's prepare a short presentation for them.
+
+  SECTION 4 SCRIPT
+  Lecturer: Today we will consider how sustainable architecture has developed. Historically, builders relied on locally available materials, partly because transporting materials over long distances was expensive. Thick walls and small openings helped maintain a stable indoor temperature.
+  Modern sustainable design looks beyond the construction stage and considers the entire life cycle of a building, including its use and eventual renovation. Orientation and window placement can maximise natural daylight and reduce the need for electric lighting. Green roofs absorb rainwater and provide habitats for local wildlife.
+  Technology is also changing building management. Smart systems can adjust heating and ventilation according to room occupancy, rather than running continuously. However, the initial cost of advanced equipment can be a barrier, especially for smaller projects.
+  Reusing existing buildings is another important strategy because it can reduce construction waste. In the future, architects will need stronger skills in data analysis and environmental modelling to predict how buildings perform. The key message is that sustainability should be treated as a basic design principle, not an optional extra.
+  -->
+
+  <!-- ==================== ENGINE CBT (JANGAN DIUBAH) ==================== -->
+  <script>
+    const MAIN_AUDIO_SRC = TEST_CONFIG.driveAudioId
+      ? `https://drive.google.com/file/d/${TEST_CONFIG.driveAudioId}/preview` : "";
+
+    document.getElementById("headerTitle").textContent = TEST_CONFIG.testTitle;
+    document.getElementById("maxScoreText").textContent = TEST_CONFIG.totalQuestions;
+
+    if (TEST_CONFIG.skill === "listening" && TEST_CONFIG.driveAudioId) {
+      document.getElementById("audioBar").classList.remove("hidden");
+      document.getElementById("audioBar").classList.add("flex");
+      document.getElementById("mainDrivePlayer").src = MAIN_AUDIO_SRC;
+      document.getElementById("backupAudioLink").href = `https://drive.google.com/file/d/${TEST_CONFIG.driveAudioId}/view`;
+    }
+
+    function toggleBackupPanel() { document.getElementById("backupAudioPanel").classList.toggle("hidden"); }
+    function reloadMainPlayer() {
+      const iframe = document.getElementById("mainDrivePlayer");
+      iframe.src = ""; setTimeout(() => { iframe.src = MAIN_AUDIO_SRC; }, 150);
+    }
+
+    (function checkAuth() {
+      if (!sessionStorage.getItem("ielts_auth_token")) {
+        alert("Silakan login menggunakan password siswa terlebih dahulu.");
+        window.location.href = "index.html";
+        return;
+      }
+      const name = sessionStorage.getItem("ielts_student_name") || "Siswa IELTS";
+      document.getElementById("candidateName").textContent = name;
+      updateAttemptBadge(name);
+    })();
+
+    function updateAttemptBadge(name) {
+      const logs = JSON.parse(localStorage.getItem("ielts_attempt_logs") || "[]");
+      const count = logs.filter(x => x.nama.toLowerCase() === name.toLowerCase() && x.skill === TEST_CONFIG.skill).length;
+      document.getElementById("attemptBadge").textContent = String(count + 1);
+    }
+
+    let currentSection = TEST_CONFIG.sections[0].id;
+    function buildTabsAndPalette() {
+      document.getElementById("sectionTabs").innerHTML = TEST_CONFIG.sections.map((s, idx) =>
+        `<button onclick="switchSection(${s.id})" id="tab-sec-${s.id}" class="${idx === 0 ? "part-tab-active" : ""} px-5 py-2.5 text-xs sm:text-sm font-bold border-r border-slate-200 whitespace-nowrap">${s.label}</button>`
+      ).join("");
+
+      let pHtml = "";
+      for (let q = 1; q <= TEST_CONFIG.totalQuestions; q++) {
+        const sec = TEST_CONFIG.sections.find(s => q >= s.startQ && q <= s.endQ)?.id || 1;
+        pHtml += `<button type="button" id="nav-btn-${q}" onclick="jumpToQuestion(${q}, ${sec})" class="nav-btn shrink-0">${q}</button>`;
+      }
+      document.getElementById("questionPalette").innerHTML = pHtml;
+    }
+
+    function switchSection(sec) {
+      currentSection = sec;
+      TEST_CONFIG.sections.forEach(s => {
+        const el = document.getElementById(`section-${s.id}`);
+        if (el) el.classList.toggle("hidden", s.id !== sec);
+        const tab = document.getElementById(`tab-sec-${s.id}`);
+        if (tab) tab.classList.toggle("part-tab-active", s.id === sec);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function nextSection() {
+      const i = TEST_CONFIG.sections.findIndex(s => s.id === currentSection);
+      if (i < TEST_CONFIG.sections.length - 1) switchSection(TEST_CONFIG.sections[i + 1].id);
+    }
+    function prevSection() {
+      const i = TEST_CONFIG.sections.findIndex(s => s.id === currentSection);
+      if (i > 0) switchSection(TEST_CONFIG.sections[i - 1].id);
+    }
+    function jumpToQuestion(q, sec) {
+      switchSection(sec);
+      setTimeout(() => {
+        const el = document.getElementById(`q${q}`) || document.querySelector(`input[name="q${q}"]`);
+        if (el) el.focus();
+      }, 100);
+    }
+
+    document.addEventListener("input", updateAnsweredState);
+    document.addEventListener("change", updateAnsweredState);
+    function updateAnsweredState(e) {
+      const qNum = e.target.getAttribute("data-q");
+      if (!qNum) return;
+      const btn = document.getElementById(`nav-btn-${qNum}`);
+      if (!btn) return;
+      const hasVal = e.target.type === "radio"
+        ? !!document.querySelector(`input[name="q${qNum}"]:checked`)
+        : e.target.value.trim() !== "";
+      btn.classList.toggle("answered", hasVal);
+    }
+
+    let totalSeconds = TEST_CONFIG.durationMinutes * 60;
+    let timerInterval = null;
+    function startTimer() {
+      clearInterval(timerInterval);
+      totalSeconds = TEST_CONFIG.durationMinutes * 60;
+      const fmt = s => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      document.getElementById("timerDisplay").textContent = fmt(totalSeconds);
+      timerInterval = setInterval(() => {
+        totalSeconds--;
+        if (totalSeconds <= 0) { clearInterval(timerInterval); submitTest(true); return; }
+        document.getElementById("timerDisplay").textContent = fmt(totalSeconds);
+      }, 1000);
+    }
+
+    function convertRawToBand(score, maxScore) {
+      const scaled = maxScore === 40 ? score : (score / Math.max(maxScore, 1)) * 40;
+      if (scaled >= 39) return 9.0; if (scaled >= 37) return 8.5; if (scaled >= 35) return 8.0;
+      if (scaled >= 32) return 7.5; if (scaled >= 30) return 7.0; if (scaled >= 26) return 6.5;
+      if (scaled >= 23) return 6.0; if (scaled >= 18) return 5.5; if (scaled >= 16) return 5.0;
+      if (scaled >= 13) return 4.5; if (scaled >= 10) return 4.0; if (scaled >= 8) return 3.5;
+      if (scaled >= 6) return 3.0; if (scaled >= 4) return 2.5; return 2.0;
+    }
+
+    function calcOverall(l, r, w, s) {
+      const nums = [l, r, w, s].map(v => parseFloat(v)).filter(n => !isNaN(n) && n >= 0 && n <= 9);
+      if (!nums.length) return "-";
+      return (Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 2) / 2).toFixed(1);
+    }
+
+    function syncResultToPortal(studentName, bandScore, rawScore) {
+      const now = new Date().toLocaleString("id-ID");
+      const bandStr = bandScore.toFixed(1);
+      const logs = JSON.parse(localStorage.getItem("ielts_attempt_logs") || "[]");
+      const attempt = logs.filter(x => x.nama.toLowerCase() === studentName.toLowerCase() && x.skill === TEST_CONFIG.skill).length + 1;
+
+      const entry = {
+        id: "att-" + Date.now(), nama: studentName,
+        testId: TEST_CONFIG.testId, testTitle: TEST_CONFIG.testTitle, skill: TEST_CONFIG.skill,
+        attempt, bandScore: bandStr, rawScore, maxScore: TEST_CONFIG.totalQuestions, submittedAt: now
+      };
+      logs.unshift(entry);
+      localStorage.setItem("ielts_attempt_logs", JSON.stringify(logs));
+      localStorage.setItem("ielts_last_attempt", JSON.stringify(entry));
+      localStorage.setItem(`ielts_score_${TEST_CONFIG.skill}`, bandStr);
+
+      const recap = JSON.parse(localStorage.getItem("ielts_score_recap") || "[]");
+      const idx = recap.findIndex(r => r.nama.toLowerCase() === studentName.toLowerCase());
+      const cur = idx >= 0 ? { ...recap[idx] } : { nama: studentName, listening: "-", reading: "-", writing: "-", speaking: "-", overall: "-", attemptsCount: 0 };
+      cur[TEST_CONFIG.skill] = bandStr;
+      cur.overall = calcOverall(cur.listening, cur.reading, cur.writing, cur.speaking);
+      cur.attemptsCount = (parseInt(cur.attemptsCount, 10) || 0) + 1;
+      cur.updatedAt = now;
+      if (idx >= 0) recap[idx] = cur; else recap.unshift(cur);
+      localStorage.setItem("ielts_score_recap", JSON.stringify(recap));
+      updateAttemptBadge(studentName);
+    }
+
+    function submitTest(auto = false) {
+      if (!auto && !confirm("Akhiri tes, lihat nilai, dan simpan ke rekap admin?")) return;
+      clearInterval(timerInterval);
+      let correctCount = 0;
+      for (let q = 1; q <= TEST_CONFIG.totalQuestions; q++) {
+        const key = ANSWER_KEY[q] || [];
+        const radio = document.querySelector(`input[name="q${q}"]:checked`);
+        const el = document.getElementById(`q${q}`);
+        const userAns = (radio ? radio.value : (el ? el.value : "")).trim().toLowerCase().replace(/\s+/g, " ");
+        const valid = key.map(a => String(a).toLowerCase().replace(/\(.*?\)\s*/g, "").trim());
+        const ok = valid.includes(userAns);
+        const fb = document.getElementById(`fb-${q}`);
+        const btn = document.getElementById(`nav-btn-${q}`);
+        if (btn) btn.classList.remove("correct", "wrong");
+        if (ok) {
+          correctCount++;
+          if (fb) fb.innerHTML = `<span class="text-emerald-600">✔ Benar</span>`;
+          if (btn) btn.classList.add("correct");
+        } else {
+          if (fb) fb.innerHTML = `<span class="text-red-600">✘ (${key[0] || "-"})</span>`;
+          if (btn) btn.classList.add("wrong");
+        }
+      }
+      const band = convertRawToBand(correctCount, TEST_CONFIG.totalQuestions);
+      const name = sessionStorage.getItem("ielts_student_name") || "Siswa IELTS";
+      syncResultToPortal(name, band, correctCount);
+      document.getElementById("rawScoreText").textContent = correctCount;
+      document.getElementById("bandScoreText").textContent = band.toFixed(1);
+      document.getElementById("resultBanner").classList.remove("hidden");
+      document.getElementById("submitBtn").disabled = true;
+      document.getElementById("submitBtn").classList.add("opacity-50", "cursor-not-allowed");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function retakeTest() {
+      if (!confirm("Mulai ulang tes dari awal?")) return;
+      for (let q = 1; q <= TEST_CONFIG.totalQuestions; q++) {
+        const el = document.getElementById(`q${q}`);
+        if (el) el.value = "";
+        document.querySelectorAll(`input[name="q${q}"]`).forEach(r => r.checked = false);
+        const fb = document.getElementById(`fb-${q}`);
+        if (fb) fb.innerHTML = "";
+        const btn = document.getElementById(`nav-btn-${q}`);
+        if (btn) btn.classList.remove("answered", "correct", "wrong");
+      }
+      document.getElementById("resultBanner").classList.add("hidden");
+      document.getElementById("submitBtn").disabled = false;
+      document.getElementById("submitBtn").classList.remove("opacity-50", "cursor-not-allowed");
+      switchSection(TEST_CONFIG.sections[0].id);
+      startTimer();
+    }
+
+    buildTabsAndPalette();
+    startTimer();
+  </script>
+</body>
+</html>
