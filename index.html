@@ -74,7 +74,11 @@
     };
 
     function normalizePass(v) {
-      return String(v ?? "").replace(/\u00a0/g, " ").trim();
+      return String(v ?? "").replace(/[\u00a0\r\n]/g, " ").trim();
+    }
+
+    function normalizeStatus(v) {
+      return String(v ?? "Aktif").replace(/[\u00a0\r\n]/g, " ").trim().toLowerCase() || "aktif";
     }
 
     function normalizeRow(r) {
@@ -83,7 +87,7 @@
         map[String(k).trim().toLowerCase().replace(/\s+/g, "_")] = r[k];
       });
 
-      const rawPass = map.password ?? map.pass ?? map.kode ?? "";
+      const rawPass = map.password ?? map.pass ?? map.kode ?? map.pin ?? "";
       return {
         password: normalizePass(rawPass),
         nama_siswa: String(map.nama_siswa ?? map.nama ?? map.student_name ?? "").trim(),
@@ -121,11 +125,15 @@
     }
 
     function parseWorkbookBuffer(buf) {
-      const head = new TextDecoder().decode(new Uint8Array(buf).slice(0, 16));
-      if (head.trim().startsWith("<!DOCTYPE") || head.trim().startsWith("<html")) {
+      const bytes = new Uint8Array(buf);
+      const head = new TextDecoder().decode(bytes.slice(0, 24)).trim();
+      if (head.startsWith("<!DOCTYPE") || head.startsWith("<html") || head.startsWith("<!doctype")) {
         throw new Error("Respons bukan file .xlsx (kemungkinan 404/HTML)");
       }
-      const wb = XLSX.read(buf, { type: "array" });
+      if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+        throw new Error("Header file bukan ZIP/XLSX (bukan PK)");
+      }
+      const wb = XLSX.read(bytes, { type: "array" });
       return pickBestSheet(wb);
     }
 
@@ -177,6 +185,14 @@
       return `Sumber: ${readDiag.source} • Akun terbaca: ${readDiag.count} • Sheet aktif: ${readDiag.activeSheet} (semua sheet: ${sheetList}) • Target: ${readDiag.endpoint}${errPart}`;
     }
 
+    function findStudentByPassword(pool, inputPass) {
+      const target = normalizePass(inputPass);
+      const exact = pool.find((s) => normalizePass(s.password) === target);
+      if (exact) return exact;
+      const targetLower = target.toLowerCase();
+      return pool.find((s) => normalizePass(s.password).toLowerCase() === targetLower) || null;
+    }
+
     async function loadStudentsSource(forceRepo = true, targetPassword = "") {
       const statusEl = document.getElementById("excelSourceStatus");
       const cached = readCacheStudents();
@@ -204,7 +220,7 @@
       }
 
       const hasTargetInLive = targetPassword
-        ? (liveLoaded?.rows || []).some((r) => normalizePass(r.password) === targetPassword)
+        ? Boolean(findStudentByPassword(liveLoaded?.rows || [], targetPassword))
         : true;
 
       if (!liveLoaded || !liveLoaded.rows.length || (targetPassword && !hasTargetInLive)) {
@@ -270,7 +286,7 @@
       try {
         await loadStudentsSource(true, pass);
 
-        const found = studentsPool.find((s) => normalizePass(s.password) === pass);
+        const found = findStudentByPassword(studentsPool, pass);
 
         if (!found) {
           const samplePasses = studentsPool.slice(0, 5).map((s) => s.password).filter(Boolean).join(", ");
@@ -280,8 +296,9 @@
           return;
         }
 
-        if (String(found.status || "Aktif").toLowerCase() !== "aktif") {
-          showLoginDiagError("Akun sedang nonaktif. Hubungi pengajar.");
+        const st = normalizeStatus(found.status);
+        if (st !== "aktif" && st !== "active") {
+          showLoginDiagError(`Akun sedang nonaktif (status: "${found.status}"). Hubungi pengajar.`);
           return;
         }
 
