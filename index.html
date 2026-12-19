@@ -3,63 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login Siswa — IELTS CBT Center</title>
+  <title>IELTS CBT Center — Landing & Portal Login</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
-<body class="min-h-screen bg-slate-950 text-white flex flex-col justify-between">
+<body class="min-h-screen bg-slate-950 text-white flex flex-col">
 
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center">IE</div>
+  <!-- Navbar -->
+  <header class="border-b border-slate-800/90 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center">IE</div>
         <div>
           <span class="font-extrabold tracking-tight text-base">IELTS<span class="text-amber-400">CBT</span></span>
-          <span class="hidden sm:inline text-xs text-slate-400 ml-2">Portal Login Siswa</span>
+          <span class="hidden sm:inline text-xs text-slate-400 ml-2">Computer-Based Test</span>
         </div>
-      </div>
-      <a href="admin.html" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 rounded-xl transition">
-        Admin Panel
       </a>
+      <nav class="flex items-center gap-2">
+        <button type="button" onclick="openLoginModal('student')" class="text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-2 rounded-xl transition">
+          Login Siswa
+        </button>
+        <a href="admin.html" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 rounded-xl transition">
+          Login Admin
+        </a>
+      </nav>
     </div>
   </header>
 
-  <main class="flex-1 flex items-center justify-center px-4 py-10">
-    <div class="w-full max-w-md bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-200 p-7 space-y-5">
-      <div class="space-y-1">
-        <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-900">Computer-Based Test</span>
-        <h1 class="text-2xl font-extrabold tracking-tight">Masuk Dashboard Siswa</h1>
-        <p class="text-xs text-slate-500">Gunakan password sesuai data <code>passwords.xlsx</code> yang diberikan pengajar.</p>
-      </div>
+  <!-- Hero Landing Page -->
+  <main id="top" class="flex-1">
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <span class="inline-flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-wider bg-blue-950 text-amber-300 border border-blue-800/70 px-3 py-1.5 rounded-full">
+          Sinkron Otomatis dengan passwords.xlsx
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+          Simulasi IELTS CBT Terpadu untuk Siswa &amp; Pengajar
+        </h1>
+        <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+          Kerjakan modul Listening, Reading, Writing, Speaking, maupun paket Combine. Akun yang ditambah atau diperbarui di panel admin akan tersinkron ke <code>passwords.xlsx</code> dan langsung terbaca saat login siswa.
+        </p>
 
-      <form id="studentLoginForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Siswa</label>
-          <input type="password" id="studentPassInput" required autocomplete="off" placeholder="Contoh: RINA2026" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button type="button" onclick="openLoginModal('student')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm px-6 py-3.5 rounded-2xl transition">
+            Login Siswa
+          </button>
+          <a href="admin.html" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold text-sm px-6 py-3.5 rounded-2xl transition">
+            Login Admin
+          </a>
         </div>
-        <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
-        <button type="submit" id="loginSubmitBtn" class="w-full bg-blue-900 hover:bg-blue-950 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl transition">
-          Masuk ke Daftar Soal
-        </button>
-      </form>
 
-      <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
-        <span id="excelSourceStatus" class="truncate">Memeriksa data siswa...</span>
-        <button type="button" onclick="loadStudentsFromExcel()" class="font-bold text-blue-900 hover:underline shrink-0">Refresh</button>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 text-xs">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+            <div class="text-slate-400 font-semibold">Sumber Akun</div>
+            <div id="heroSourceLabel" class="font-extrabold text-white mt-1 truncate">Memeriksa...</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+            <div class="text-slate-400 font-semibold">Akun Terbaca</div>
+            <div id="heroCountLabel" class="font-extrabold text-amber-400 mt-1">0 Siswa</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+            <div class="text-slate-400 font-semibold">Sinkronisasi</div>
+            <button type="button" onclick="syncStudentsNow(true)" class="font-extrabold text-sky-400 hover:underline mt-1">
+              Refresh passwords.xlsx
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
+
+      <!-- Kartu Login Siswa Langsung di Landing -->
+      <div class="lg:col-span-5">
+        <div class="bg-white text-slate-900 rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-7 space-y-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-blue-900">Akses Cepat</span>
+              <h2 class="text-xl font-extrabold tracking-tight">Login Siswa</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Membaca langsung <code>passwords.xlsx</code> &amp; cache sinkron admin.</p>
+            </div>
+            <a href="admin.html" class="text-[11px] font-bold text-slate-600 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-xl shrink-0">
+              Admin &rarr;
+            </a>
+          </div>
+
+          <form id="studentLoginForm" class="space-y-4">
+            <div>
+              <label for="studentPassInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Password Siswa
+              </label>
+              <input type="password" id="studentPassInput" required autocomplete="off" placeholder="Contoh: RINA2026"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
+            </div>
+            <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+            <button type="submit" id="loginSubmitBtn"
+              class="w-full bg-blue-900 hover:bg-blue-950 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl transition">
+              Masuk ke Dashboard Siswa
+            </button>
+          </form>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
+            <span id="excelSourceStatus" class="truncate">Menyiapkan data siswa...</span>
+            <button type="button" onclick="syncStudentsNow(true)" class="font-bold text-blue-900 hover:underline shrink-0">
+              Sinkronkan
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ringkasan Modul -->
+    <section class="border-t border-slate-900 bg-slate-900/40">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="font-extrabold text-amber-400">Listening</div>
+          <p class="text-slate-400 mt-1">Audio terintegrasi &amp; lembar jawaban CBT.</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="font-extrabold text-amber-400">Reading</div>
+          <p class="text-slate-400 mt-1">Teks akademik &amp; navigasi soal cepat.</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="font-extrabold text-amber-400">Writing</div>
+          <p class="text-slate-400 mt-1">Task 1 &amp; Task 2 dengan penghitung kata.</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="font-extrabold text-amber-400">Speaking</div>
+          <p class="text-slate-400 mt-1">Panduan part &amp; perekaman latihan.</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+          <div class="font-extrabold text-indigo-400">Combine</div>
+          <p class="text-slate-400 mt-1">Bundle simulasi penuh lintas skill.</p>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="border-t border-slate-900 py-4 text-center text-xs text-slate-500">
-    IELTS CBT Center &bull; Login terpisah dari Dashboard Siswa (<code>dashboard.html</code>)
+  <footer class="border-t border-slate-900 py-5 px-4 text-center text-xs text-slate-500">
+    IELTS CBT Center &bull; Portal Siswa (<code>dashboard.html</code>) &amp; Panel Admin (<code>admin.html</code>)
   </footer>
 
+  <!-- Modal Pilihan / Fokus Login Siswa -->
+  <div id="loginModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Pilih Jenis Login</h3>
+        <button type="button" onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-700 font-bold text-sm">Tutup</button>
+      </div>
+      <p class="text-xs text-slate-500">Masuk sebagai siswa menggunakan password di <code>passwords.xlsx</code>, atau buka panel pengelola.</p>
+      <div class="grid grid-cols-1 gap-2.5">
+        <button type="button" onclick="focusStudentLogin()" class="w-full bg-blue-900 hover:bg-blue-950 text-white font-bold text-sm py-3 rounded-xl">
+          Login Siswa
+        </button>
+        <a href="admin.html" class="w-full text-center bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-sm py-3 rounded-xl">
+          Login Admin
+        </a>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const EXCEL_CACHE_KEY = "ielts_students_excel_cache";
+    const KEYS = {
+      EXCEL_CACHE: "ielts_students_excel_cache",
+      GH_CONFIG: "ielts_gh_config"
+    };
+
     let studentsPool = [];
+
+    function openLoginModal() {
+      document.getElementById("loginModal").classList.remove("hidden");
+    }
+
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.add("hidden");
+    }
+
+    function focusStudentLogin() {
+      closeLoginModal();
+      const input = document.getElementById("studentPassInput");
+      input.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => input.focus(), 200);
+    }
 
     function cleanPass(v) {
       return String(v ?? "").replace(/[\u00a0\r\n]/g, " ").trim();
@@ -68,46 +193,124 @@
     function mapRow(r) {
       const o = {};
       for (const k of Object.keys(r || {})) {
-        o[k.trim().toLowerCase().replace(/\s+/g, "_")] = r[k];
+        o[String(k).trim().toLowerCase().replace(/\s+/g, "_")] = r[k];
       }
       return {
         password: cleanPass(o.password ?? o.pass ?? o.kode ?? ""),
-        nama_siswa: String(o.nama_siswa ?? o.nama ?? "").trim(),
-        paket_akses: String(o.paket_akses ?? o.paket ?? "ALL").trim() || "ALL",
+        nama_siswa: String(o.nama_siswa ?? o.nama ?? o.student_name ?? "").trim(),
+        paket_akses: String(o.paket_akses ?? o.paket ?? o.package ?? "ALL").trim() || "ALL",
         status: String(o.status ?? "Aktif").trim() || "Aktif"
       };
     }
 
-    async function loadStudentsFromExcel() {
-      const statusEl = document.getElementById("excelSourceStatus");
+    function readJson(key, fallback) {
       try {
-        const res = await fetch(`passwords.xlsx?v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const buf = await res.arrayBuffer();
-        const wb = XLSX.read(buf, { type: "array" });
-
-        let rows = [];
-        for (const name of wb.SheetNames || []) {
-          const parsed = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" })
-            .map(mapRow)
-            .filter((r) => r.password);
-          if (parsed.length) {
-            rows = parsed;
-            break;
-          }
-        }
-
-        studentsPool = rows;
-        localStorage.setItem(EXCEL_CACHE_KEY, JSON.stringify(rows));
-        if (statusEl) statusEl.textContent = `${rows.length} akun dari passwords.xlsx`;
-        return rows;
-      } catch (err) {
-        const cached = JSON.parse(localStorage.getItem(EXCEL_CACHE_KEY) || "[]").map(mapRow);
-        studentsPool = cached;
-        if (statusEl) statusEl.textContent = `Cache lokal (${cached.length} akun) • ${err.message}`;
-        return cached;
+        const val = JSON.parse(localStorage.getItem(key) || "null");
+        return val ?? fallback;
+      } catch {
+        return fallback;
       }
+    }
+
+    function extractRowsFromWorkbook(buf) {
+      const bytes = new Uint8Array(buf);
+      if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) {
+        throw new Error("File bukan format XLSX valid");
+      }
+      const wb = XLSX.read(bytes, { type: "array" });
+      for (const name of wb.SheetNames || []) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" })
+          .map(mapRow)
+          .filter((r) => r.password || r.nama_siswa);
+        if (rows.length) return rows;
+      }
+      return [];
+    }
+
+    async function fetchExcelLive() {
+      const res = await fetch(`passwords.xlsx?v=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const buf = await res.arrayBuffer();
+      return extractRowsFromWorkbook(buf);
+    }
+
+    async function fetchExcelViaGitHubApi() {
+      const gh = readJson(KEYS.GH_CONFIG, null);
+      if (!gh || !gh.owner || !gh.repo || !gh.token) {
+        throw new Error("Konfigurasi GitHub API belum ada");
+      }
+      const branch = (gh.branch || "main").trim();
+      const path = (gh.path || "passwords.xlsx").trim().replace(/^\/+/, "");
+      const url = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`;
+      const res = await fetch(url, {
+        cache: "no-store",
+        headers: {
+          "Authorization": `Bearer ${gh.token}`,
+          "Accept": "application/vnd.github+json"
+        }
+      });
+      if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+      const data = await res.json();
+      const cleanB64 = String(data.content || "").replace(/[^A-Za-z0-9+/=]/g, "");
+      const bin = atob(cleanB64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return extractRowsFromWorkbook(bytes.buffer);
+    }
+
+    function updateUiMeta(sourceText, count) {
+      const statusEl = document.getElementById("excelSourceStatus");
+      const heroSource = document.getElementById("heroSourceLabel");
+      const heroCount = document.getElementById("heroCountLabel");
+      if (statusEl) statusEl.textContent = `${count} akun • ${sourceText}`;
+      if (heroSource) heroSource.textContent = sourceText;
+      if (heroCount) heroCount.textContent = `${count} Siswa`;
+    }
+
+    function mergeStudents(primary, secondary) {
+      const map = new Map();
+      [...(secondary || []), ...(primary || [])].forEach((row) => {
+        const norm = mapRow(row);
+        const key = (norm.password || norm.nama_siswa).toLowerCase();
+        if (key) map.set(key, norm);
+      });
+      return Array.from(map.values());
+    }
+
+    async function syncStudentsNow(forceApi = false) {
+      const cached = (readJson(KEYS.EXCEL_CACHE, []) || []).map(mapRow).filter((r) => r.password || r.nama_siswa);
+      studentsPool = cached;
+      updateUiMeta("cache lokal", cached.length);
+
+      let liveRows = [];
+      let liveErr = "";
+      try {
+        liveRows = await fetchExcelLive();
+      } catch (err) {
+        liveErr = err?.message || "gagal fetch";
+      }
+
+      let apiRows = [];
+      if (forceApi || !liveRows.length) {
+        try {
+          apiRows = await fetchExcelViaGitHubApi();
+        } catch {}
+      }
+
+      // Gabungkan agar siswa baru dari cache admin/API tetap terlihat jika Pages belum selesai build
+      const merged = mergeStudents(apiRows.length ? apiRows : liveRows, liveRows.length ? liveRows : cached);
+      if (merged.length) {
+        studentsPool = merged;
+        try { localStorage.setItem(KEYS.EXCEL_CACHE, JSON.stringify(merged)); } catch {}
+        const sourceLabel = apiRows.length
+          ? "GitHub API + passwords.xlsx"
+          : (liveRows.length ? "passwords.xlsx" : "cache lokal");
+        updateUiMeta(sourceLabel, merged.length);
+      } else {
+        updateUiMeta(`gagal (${liveErr || "kosong"})`, 0);
+      }
+
+      return studentsPool;
     }
 
     function parseAllowedSkills(pkg) {
@@ -121,22 +324,25 @@
       const errEl = document.getElementById("loginError");
       const btn = document.getElementById("loginSubmitBtn");
       const inputPass = cleanPass(document.getElementById("studentPassInput").value);
+
       errEl.classList.add("hidden");
       btn.disabled = true;
-      btn.textContent = "Memeriksa...";
+      btn.textContent = "Menyinkronkan...";
 
       try {
-        const pool = await loadStudentsFromExcel();
-        const found = pool.find((s) => cleanPass(s.password).toLowerCase() === inputPass.toLowerCase());
+        const pool = await syncStudentsNow(true);
+        const found =
+          pool.find((s) => cleanPass(s.password) === inputPass) ||
+          pool.find((s) => cleanPass(s.password).toLowerCase() === inputPass.toLowerCase());
 
         if (!found) {
-          errEl.textContent = `Password tidak ditemukan (${pool.length} akun terbaca dari Excel).`;
+          errEl.textContent = `Password tidak ditemukan (${pool.length} akun terbaca dari passwords.xlsx / sinkron).`;
           errEl.classList.remove("hidden");
           return;
         }
 
-        if (String(found.status).trim().toLowerCase() !== "aktif") {
-          errEl.textContent = "Akun sedang nonaktif.";
+        if (String(found.status || "Aktif").trim().toLowerCase() !== "aktif") {
+          errEl.textContent = "Akun sedang nonaktif. Hubungi admin.";
           errEl.classList.remove("hidden");
           return;
         }
@@ -148,11 +354,21 @@
         window.location.href = "dashboard.html";
       } finally {
         btn.disabled = false;
-        btn.textContent = "Masuk ke Daftar Soal";
+        btn.textContent = "Masuk ke Dashboard Siswa";
       }
     });
 
-    loadStudentsFromExcel();
+    // Sinkronkan otomatis saat tab kembali aktif (mis. setelah tambah siswa di admin.html)
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEYS.EXCEL_CACHE || e.key === KEYS.GH_CONFIG) {
+        syncStudentsNow(false);
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) syncStudentsNow(false);
+    });
+
+    syncStudentsNow(false);
   </script>
 </body>
 </html>
