@@ -233,14 +233,17 @@
         </div>
       </section>
 
-      <!-- PANEL 3: KELOLA SOAL HTML (FOLDER tests/ + AUTO-NUMBERING) -->
+      <!-- PANEL 3: KELOLA SOAL HTML (FOLDER tests/ + AUTO-NUMBERING + UNPUBLISH) -->
       <section id="panel-tests" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Input &amp; Kelola Soal HTML (<code>tests/</code>)</h2>
-            <p class="text-xs text-slate-500">Auto-push ke folder <code>tests/</code> (<code>listening.html</code>, <code>listening1.html</code>, <code>listening2.html</code>, dst.) &amp; update <code>tests-manifest.json</code>.</p>
+            <p class="text-xs text-slate-500">Auto-push ke <code>tests/</code> (<code>listening.html</code>, <code>listening1.html</code>, <code>listening2.html</code>, dst.), update <code>tests-manifest.json</code>, dan hapus/unpublish kapan saja.</p>
           </div>
-          <button onclick="downloadManifestJSON()" class="text-xs font-bold bg-slate-800 text-white px-3.5 py-2 rounded-xl">Unduh tests-manifest.json</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="syncManifestFromRepoAdmin()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl">Sync Manifest</button>
+            <button type="button" onclick="downloadManifestJSON()" class="text-xs font-bold bg-slate-800 text-white px-3.5 py-2 rounded-xl">Unduh tests-manifest.json</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -298,7 +301,10 @@
           <iframe id="htmlPreviewFrame" sandbox="allow-scripts" class="w-full h-72 bg-white border-0"></iframe>
         </div>
 
-        <div id="adminCustomTestsList" class="space-y-2 text-xs pt-3 border-t border-slate-200"></div>
+        <div class="space-y-2 pt-3 border-t border-slate-200">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Daftar Soal Published &amp; Lokal</h3>
+          <div id="adminCustomTestsList" class="space-y-2 text-xs"></div>
+        </div>
       </section>
 
       <!-- PANEL 4: REKAPAN NILAI -->
@@ -664,6 +670,18 @@
       return { owner, repo, token };
     }
 
+    async function ghGetFile(gh, path) {
+      const apiUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`;
+      const headers = { "Authorization": `Bearer ${gh.token}`, "Accept": "application/vnd.github+json" };
+      const res = await fetch(apiUrl, { headers });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
+      return res.json();
+    }
+
     async function ghPutFile(gh, path, base64Content, message) {
       const apiUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`;
       const headers = {
@@ -671,18 +689,36 @@
         "Accept": "application/vnd.github+json",
         "Content-Type": "application/json"
       };
-      let sha;
-      const getRes = await fetch(apiUrl, { headers });
-      if (getRes.ok) sha = (await getRes.json()).sha;
-
+      const existing = await ghGetFile(gh, path);
       const body = { message, content: base64Content };
-      if (sha) body.sha = sha;
+      if (existing && existing.sha) body.sha = existing.sha;
 
       const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body) });
       if (!putRes.ok) {
         const err = await putRes.json().catch(() => ({}));
         throw new Error(err.message || `HTTP ${putRes.status}`);
       }
+    }
+
+    async function ghDeleteFile(gh, path, message) {
+      const existing = await ghGetFile(gh, path);
+      if (!existing || !existing.sha) return false;
+      const apiUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`;
+      const headers = {
+        "Authorization": `Bearer ${gh.token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+      const delRes = await fetch(apiUrl, {
+        method: "DELETE",
+        headers,
+        body: JSON.stringify({ message, sha: existing.sha })
+      });
+      if (!delRes.ok) {
+        const err = await delRes.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${delRes.status}`);
+      }
+      return true;
     }
 
     async function pushExcelToGitHub() {
@@ -720,7 +756,7 @@
       }
     }
 
-    // ==================== SOAL HTML (tests/ + AUTO-NUMBERING) ====================
+    // ==================== SOAL HTML (tests/ + AUTO-NUMBERING + UNPUBLISH) ====================
     function normalizeTestFilePath(filename) {
       const clean = String(filename || "").trim().replace(/^\/+/, "").replace(/^tests\//i, "");
       const base = clean || "test.html";
@@ -728,14 +764,59 @@
     }
 
     async function fetchRepoManifest(gh) {
-      const apiUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${MANIFEST_PATH}`;
-      const headers = { "Authorization": `Bearer ${gh.token}`, "Accept": "application/vnd.github+json" };
-      const res = await fetch(apiUrl, { headers });
-      if (!res.ok) return readJSON(KEYS.MANIFEST_CACHE, []);
-      const data = await res.json();
+      const data = await ghGetFile(gh, MANIFEST_PATH);
+      if (!data || !data.content) return readJSON(KEYS.MANIFEST_CACHE, []);
       const decoded = new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\n/g, "")), c => c.charCodeAt(0)));
       const parsed = JSON.parse(decoded || "[]");
       return Array.isArray(parsed) ? parsed : [];
+    }
+
+    async function syncManifestFromRepoAdmin() {
+      const statusEl = document.getElementById("htmlGhStatus");
+      const gh = getGhConfigOrWarn();
+      if (!gh) {
+        try {
+          const res = await fetch(`${MANIFEST_PATH}?v=` + Date.now(), { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) writeJSON(KEYS.MANIFEST_CACHE, data);
+          }
+        } catch {}
+        renderAdminCustomTests();
+        refreshKPIs();
+        return;
+      }
+
+      try {
+        const items = await fetchRepoManifest(gh);
+        writeJSON(KEYS.MANIFEST_CACHE, items);
+        renderAdminCustomTests();
+        refreshKPIs();
+        statusEl.textContent = `Manifest tersinkron dari GitHub (${items.length} soal published).`;
+        statusEl.className = "text-xs font-semibold text-emerald-700";
+        statusEl.classList.remove("hidden");
+      } catch (err) {
+        statusEl.textContent = `Gagal sync manifest: ${err.message}`;
+        statusEl.className = "text-xs font-semibold text-red-600";
+        statusEl.classList.remove("hidden");
+      }
+    }
+
+    function getCombinedPublishedTests() {
+      const manifest = readJSON(KEYS.MANIFEST_CACHE, []);
+      const localCustom = readJSON(KEYS.CUSTOM_TESTS, []);
+      const map = new Map();
+
+      manifest.forEach(t => {
+        const path = normalizeTestFilePath(t.file);
+        map.set(path.toLowerCase(), { ...t, file: path, inManifest: true, inLocal: false });
+      });
+      localCustom.forEach(t => {
+        const path = normalizeTestFilePath(t.file);
+        const prev = map.get(path.toLowerCase()) || {};
+        map.set(path.toLowerCase(), { ...prev, ...t, file: path, inManifest: !!prev.inManifest, inLocal: true });
+      });
+      return [...map.values()];
     }
 
     function computeNextSkillFilename(skill, existingFiles = []) {
@@ -864,6 +945,52 @@
       }
     }
 
+    async function unpublishHtmlTest(encodedPath, encodedTitle = "") {
+      const filePath = normalizeTestFilePath(decodeURIComponent(encodedPath));
+      const title = decodeURIComponent(encodedTitle || "") || filePath;
+      const statusEl = document.getElementById("htmlGhStatus");
+      const gh = getGhConfigOrWarn();
+
+      const confirmMsg = gh
+        ? `Hapus/unpublish "${title}" (${filePath}) dari GitHub, tests-manifest.json, dan cache lokal?`
+        : `Token GitHub belum diisi. Hapus "${title}" (${filePath}) dari manifest cache & lokal saja?`;
+      if (!confirm(confirmMsg)) return;
+
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = `Menghapus ${filePath}...`;
+      statusEl.className = "text-xs font-semibold text-blue-800";
+
+      try {
+        let deletedFromRepo = false;
+        if (gh) {
+          deletedFromRepo = await ghDeleteFile(gh, filePath, `Remove ${filePath} via Admin CBT`);
+          const remoteManifest = await fetchRepoManifest(gh);
+          const nextManifest = remoteManifest.filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase());
+          await ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(nextManifest, null, 2)), `Remove ${filePath} from ${MANIFEST_PATH}`);
+          writeJSON(KEYS.MANIFEST_CACHE, nextManifest);
+        } else {
+          writeJSON(KEYS.MANIFEST_CACHE, readJSON(KEYS.MANIFEST_CACHE, []).filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase()));
+        }
+
+        writeJSON(KEYS.CUSTOM_TESTS, readJSON(KEYS.CUSTOM_TESTS, []).filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase()));
+
+        const fnInput = document.getElementById("testFilename");
+        if (!fnInput.value.trim() || normalizeTestFilePath(fnInput.value).toLowerCase() === filePath.toLowerCase()) {
+          syncSuggestedFilename();
+        }
+
+        renderAdminCustomTests();
+        refreshKPIs();
+        statusEl.textContent = gh
+          ? `Berhasil dihapus: ${filePath} ${deletedFromRepo ? "(terhapus dari GitHub)" : "(tidak ada di repo)"} & manifest diperbarui.`
+          : `Dihapus dari cache lokal (${filePath}).`;
+        statusEl.className = "text-xs font-semibold text-emerald-700";
+      } catch (err) {
+        statusEl.textContent = `Gagal unpublish: ${err.message}`;
+        statusEl.className = "text-xs font-semibold text-red-600";
+      }
+    }
+
     function saveHtmlTest() {
       const title = document.getElementById("testTitle").value.trim();
       const skill = document.getElementById("testSkill").value;
@@ -890,17 +1017,28 @@
       triggerDownload("tests-manifest.json", JSON.stringify(meta, null, 2), "application/json;charset=utf-8;");
     }
 
-    function deleteCustomTest(id) {
-      writeJSON(KEYS.CUSTOM_TESTS, readJSON(KEYS.CUSTOM_TESTS, []).filter(t => t.id !== id));
-      renderAdminCustomTests();
-      refreshKPIs();
-    }
-
     function renderAdminCustomTests() {
-      const list = readJSON(KEYS.CUSTOM_TESTS, []);
+      const list = getCombinedPublishedTests();
       document.getElementById("adminCustomTestsList").innerHTML = list.length
-        ? list.map(t => `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5"><div><span class="font-bold">${t.title}</span><span class="font-mono text-slate-500 ml-2">${normalizeTestFilePath(t.file)}</span></div><button onclick="deleteCustomTest('${t.id}')" class="text-red-600 font-bold hover:underline">Hapus</button></div>`).join("")
-        : `<p class="text-slate-400">Belum ada soal HTML kustom.</p>`;
+        ? list.map(t => {
+            const safePath = normalizeTestFilePath(t.file);
+            const badge = t.inManifest
+              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 ml-2">Published</span>`
+              : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 ml-2">Lokal</span>`;
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                <div>
+                  <span class="font-bold text-slate-900">${t.title || safePath}</span>${badge}
+                  <span class="font-mono text-slate-500 ml-2">${safePath}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <a href="${safePath}" target="_blank" rel="noopener noreferrer" class="text-blue-800 font-semibold hover:underline">Buka</a>
+                  <button type="button" onclick="unpublishHtmlTest('${encodeURIComponent(safePath)}', '${encodeURIComponent(t.title || safePath)}')" class="text-red-600 font-bold hover:underline">Hapus / Unpublish</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<p class="text-slate-400">Belum ada soal HTML yang di-publish atau tersimpan.</p>`;
     }
 
     // ==================== PENILAIAN SPEAKING KHUSUS GURU ====================
@@ -972,18 +1110,18 @@
     function refreshKPIs() {
       const recap = readJSON(KEYS.RECAP, []);
       const logs = readJSON(KEYS.LOGS, []);
-      const customTests = readJSON(KEYS.CUSTOM_TESTS, []);
+      const publishedTests = getCombinedPublishedTests();
       document.getElementById("kpiStudents").textContent = studentsList.length;
       document.getElementById("kpiAttempts").textContent = logs.length;
-      document.getElementById("kpiTests").textContent = 4 + customTests.length;
+      document.getElementById("kpiTests").textContent = 4 + publishedTests.length;
       document.getElementById("kpiAvgBand").textContent = avgOfField(recap, "overall");
 
       document.getElementById("overviewRecentLogs").innerHTML = logs.length
         ? logs.slice(0, 5).map(l => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${l.nama} • ${l.testTitle} (#${l.attempt})</span><span class="font-extrabold text-blue-900">Band ${l.bandScore}</span></div>`).join("")
         : `<p class="text-slate-400">Belum ada submit.</p>`;
 
-      document.getElementById("overviewCustomTests").innerHTML = customTests.length
-        ? customTests.slice(0, 5).map(t => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${t.title}</span><span class="font-mono text-[11px]">${normalizeTestFilePath(t.file)}</span></div>`).join("")
+      document.getElementById("overviewCustomTests").innerHTML = publishedTests.length
+        ? publishedTests.slice(0, 5).map(t => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${t.title}</span><span class="font-mono text-[11px]">${normalizeTestFilePath(t.file)}</span></div>`).join("")
         : `<p class="text-slate-400">Belum ada soal HTML di tests/.</p>`;
     }
 
@@ -1125,16 +1263,22 @@
       renderReportsPanel();
     }
 
-    function initAdmin() {
+    async function initAdmin() {
       const cached = localStorage.getItem(KEYS.EXCEL_CACHE);
       loadedSheetName = localStorage.getItem(KEYS.EXCEL_SHEET) || "Sheet1";
       if (cached) {
         studentsList = JSON.parse(cached);
         saveStudentsCache("Cache Lokal");
       } else {
-        loadExcelFromRepo();
+        await loadExcelFromRepo();
       }
-      syncSuggestedFilename();
+      if (getGhConfigOrWarn()) {
+        try {
+          const items = await fetchRepoManifest(getGhConfigOrWarn());
+          writeJSON(KEYS.MANIFEST_CACHE, items);
+        } catch {}
+      }
+      await syncSuggestedFilename();
       refreshAllAdmin();
     }
 
