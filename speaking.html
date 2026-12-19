@@ -11,7 +11,7 @@
     .part-tab-active { background-color: #1e3a8a; color: #ffffff; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20">
+<body class="min-h-screen flex flex-col pb-16">
 
   <!-- ==================== HEADER CBT ==================== -->
   <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
@@ -24,8 +24,7 @@
           <h1 class="font-bold text-sm sm:text-base leading-tight">IELTS Speaking CBT — Test 3</h1>
           <p class="text-[11px] text-slate-400">
             Kandidat: <span id="candidateName" class="text-white font-semibold">Siswa</span>
-            &bull; Percobaan #<span id="attemptBadge" class="text-emerald-300 font-semibold">1</span>
-            &bull; <span class="text-sky-300">Tanpa simpan rekaman</span>
+            &bull; <span class="text-amber-300">Penilaian dilakukan oleh Guru/Examiner</span>
           </p>
         </div>
       </div>
@@ -35,37 +34,36 @@
           <span id="timerLabel" class="text-[10px] uppercase tracking-wider text-slate-400 block">Timer Sesi</span>
           <span id="timerDisplay" class="font-mono font-bold text-amber-400 text-base">14:00</span>
         </div>
-        <button id="submitBtn" onclick="submitSpeakingScore()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow transition">
-          Simpan Nilai
+        <button id="finishBtn" onclick="finishSpeakingSession()" class="bg-blue-700 hover:bg-blue-800 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-lg shadow transition">
+          Selesai Sesi
         </button>
       </div>
     </div>
 
-    <!-- Part Tabs -->
+    <!-- Part Tabs (Hanya Part 1–3) -->
     <div class="bg-white text-slate-700 border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 flex overflow-x-auto">
         <button onclick="switchPart(1)" id="tab-p-1" class="part-tab-active px-5 py-2.5 text-xs sm:text-sm font-bold border-r border-slate-200 whitespace-nowrap">Part 1 (Interview)</button>
         <button onclick="switchPart(2)" id="tab-p-2" class="px-5 py-2.5 text-xs sm:text-sm font-bold border-r border-slate-200 hover:bg-slate-50 whitespace-nowrap">Part 2 (Cue Card)</button>
-        <button onclick="switchPart(3)" id="tab-p-3" class="px-5 py-2.5 text-xs sm:text-sm font-bold border-r border-slate-200 hover:bg-slate-50 whitespace-nowrap">Part 3 (Discussion)</button>
-        <button onclick="switchPart(4)" id="tab-p-4" class="px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-slate-50 whitespace-nowrap">Input Nilai (Band)</button>
+        <button onclick="switchPart(3)" id="tab-p-3" class="px-5 py-2.5 text-xs sm:text-sm font-bold hover:bg-slate-50 whitespace-nowrap">Part 3 (Discussion)</button>
       </div>
     </div>
   </header>
 
-  <!-- ==================== BANNER HASIL + RETAKE ==================== -->
-  <div id="resultBanner" class="hidden max-w-5xl w-full mx-auto mt-6 px-4">
+  <!-- ==================== BANNER KONFIRMASI ==================== -->
+  <div id="doneBanner" class="hidden max-w-5xl w-full mx-auto mt-6 px-4">
     <div class="bg-blue-950 text-white rounded-2xl p-6 shadow-lg border border-blue-800 flex flex-col md:flex-row items-center justify-between gap-4">
       <div>
-        <span class="text-xs uppercase tracking-wider text-sky-300 font-bold">Nilai Speaking Tersinkron ke Admin</span>
-        <h2 class="text-2xl font-bold mt-1">Band Score: <span id="savedBandText" class="text-amber-400">0.0</span></h2>
-        <p class="text-xs text-slate-300 mt-1">File rekaman tidak disimpan; hanya nilai dan ringkasan sesi yang dicatat.</p>
+        <span class="text-xs uppercase tracking-wider text-sky-300 font-bold">Sesi Speaking Selesai</span>
+        <h2 class="text-xl font-bold mt-1">Menunggu Penilaian Guru / Examiner</h2>
+        <p class="text-xs text-slate-300 mt-1">Tidak ada rekaman yang disimpan. Nilai Band Speaking akan diinput langsung oleh guru di dashboard admin.</p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
-        <button type="button" onclick="retakeSpeakingTest()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl transition">
-          Ulangi Tes
+        <button type="button" onclick="resetSpeakingSession()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-extrabold text-sm px-5 py-3 rounded-xl transition">
+          Ulangi Sesi
         </button>
         <a href="index.html" class="bg-white text-blue-950 font-bold text-sm px-5 py-3 rounded-xl hover:bg-slate-100 transition">
-          Lihat di Dashboard
+          Kembali ke Dashboard
         </a>
       </div>
     </div>
@@ -79,12 +77,11 @@
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Speaking Part 1</span>
         <h2 class="text-xl font-extrabold text-slate-900 mt-1">Introduction, Work/Study &amp; Sport</h2>
-        <p class="text-slate-500 text-xs mt-1">Jawab secara langsung (lisan). Catatan di bawah bersifat opsional untuk membantu menyusun poin.</p>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <h3 class="font-bold text-slate-900">Work (Jika bekerja)</h3>
+          <h3 class="font-bold text-slate-900">Work</h3>
           <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs sm:text-sm">
             <li>Why did you choose your job?</li>
             <li>What are your working hours?</li>
@@ -93,7 +90,7 @@
           </ul>
         </div>
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-          <h3 class="font-bold text-slate-900">Study (Jika kuliah/sekolah)</h3>
+          <h3 class="font-bold text-slate-900">Study</h3>
           <ul class="list-disc list-inside text-slate-700 space-y-1 text-xs sm:text-sm">
             <li>Why did you choose your subject(s)?</li>
             <li>When do you prefer to study on your own? [Why?]</li>
@@ -114,8 +111,8 @@
       </div>
 
       <div>
-        <label for="notesPart1" class="block text-xs font-bold text-slate-700 mb-1">Catatan Poin Part 1 (Opsional, tidak disimpan sebagai audio)</label>
-        <textarea id="notesPart1" rows="3" class="w-full border border-slate-300 rounded-lg p-3 text-sm" placeholder="Tulis kata kunci jawaban Anda..."></textarea>
+        <label for="notesPart1" class="block text-xs font-bold text-slate-700 mb-1">Catatan Poin Part 1 (Draft lokal saja)</label>
+        <textarea id="notesPart1" rows="3" class="w-full border border-slate-300 rounded-lg p-3 text-sm" placeholder="Catatan poin jawaban Anda..."></textarea>
       </div>
 
       <div class="flex justify-end">
@@ -133,11 +130,11 @@
           <h2 class="text-xl font-extrabold text-slate-900 mt-1">Candidate Task Card</h2>
         </div>
         <div class="flex gap-2">
-          <button type="button" onclick="startPrepTimer()" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg">
-            Mulai Persiapan (1:00)
+          <button type="button" onclick="runCountdown('Persiapan Part 2', 60)" class="bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg">
+            Persiapan (1:00)
           </button>
-          <button type="button" onclick="startSpeakTimer()" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-3.5 py-2 rounded-lg">
-            Mulai Bicara (2:00)
+          <button type="button" onclick="runCountdown('Bicara Part 2', 120)" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-3.5 py-2 rounded-lg">
+            Bicara (2:00)
           </button>
         </div>
       </div>
@@ -155,7 +152,7 @@
 
       <div>
         <label for="notesPart2" class="block text-xs font-bold text-slate-700 mb-1">Scratchpad Persiapan 1 Menit</label>
-        <textarea id="notesPart2" rows="4" class="w-full border border-slate-300 rounded-lg p-3 text-sm" placeholder="Catat poin penting untuk monolog 2 menit..."></textarea>
+        <textarea id="notesPart2" rows="4" class="w-full border border-slate-300 rounded-lg p-3 text-sm" placeholder="Catat poin utama monolog..."></textarea>
       </div>
 
       <div class="flex justify-between">
@@ -192,71 +189,25 @@
 
       <div class="flex justify-between">
         <button type="button" onclick="switchPart(2)" class="border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs px-4 py-2 rounded-lg">&larr; Part 2</button>
-        <button type="button" onclick="switchPart(4)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-5 py-2.5 rounded-lg">Input Nilai Band &rarr;</button>
-      </div>
-    </section>
-
-    <!-- PART 4: INPUT NILAI LANGSUNG -->
-    <section id="part-4" class="hidden bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5 text-sm">
-      <div>
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Penilaian Langsung (Tanpa Rekaman)</span>
-        <h2 class="text-xl font-extrabold text-slate-900 mt-1">Input Band Score Speaking</h2>
-        <p class="text-slate-600 text-xs mt-1">Pilih atau masukkan Band Score (0.0 – 9.0, kelipatan 0.5) lalu klik <strong>Simpan Nilai</strong> untuk langsung masuk ke rekap admin.</p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="bandSelect" class="block text-xs font-bold text-slate-700 mb-1">Band Score Speaking</label>
-          <select id="bandSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2.5 font-bold bg-white">
-            <option value="9.0">9.0</option><option value="8.5">8.5</option><option value="8.0">8.0</option>
-            <option value="7.5">7.5</option><option value="7.0" selected>7.0</option><option value="6.5">6.5</option>
-            <option value="6.0">6.0</option><option value="5.5">5.5</option><option value="5.0">5.0</option>
-            <option value="4.5">4.5</option><option value="4.0">4.0</option><option value="3.5">3.5</option>
-            <option value="3.0">3.0</option><option value="2.5">2.5</option><option value="2.0">2.0</option>
-          </select>
-        </div>
-        <div>
-          <label for="examinerNote" class="block text-xs font-bold text-slate-700 mb-1">Catatan Penguji / Evaluasi Singkat</label>
-          <input id="examinerNote" type="text" class="w-full border border-slate-300 rounded-lg px-3 py-2.5" placeholder="Contoh: Fluency bagus, perlu variasi kosakata Part 3" />
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <button type="button" onclick="switchPart(3)" class="border border-slate-300 hover:bg-slate-100 text-slate-700 font-bold text-xs px-4 py-2 rounded-lg">&larr; Kembali ke Part 3</button>
-        <button type="button" onclick="submitSpeakingScore()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-2.5 rounded-lg shadow">
-          Simpan Nilai ke Rekap Admin
-        </button>
+        <button type="button" onclick="finishSpeakingSession()" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs px-5 py-2.5 rounded-lg">Selesai Sesi</button>
       </div>
     </section>
 
   </main>
 
   <script>
-    const TEST_META = {
-      testId: "def-s",
-      testTitle: "IELTS Speaking CBT — Test 3",
-      skill: "speaking"
-    };
-
     (function checkAuth() {
       if (!sessionStorage.getItem("ielts_auth_token")) {
         alert("Silakan login menggunakan password siswa terlebih dahulu.");
         window.location.href = "index.html";
         return;
       }
-      const name = sessionStorage.getItem("ielts_student_name") || "Siswa IELTS";
-      document.getElementById("candidateName").textContent = name;
-      updateAttemptBadge(name);
+      document.getElementById("candidateName").textContent =
+        sessionStorage.getItem("ielts_student_name") || "Siswa IELTS";
     })();
 
-    function updateAttemptBadge(name) {
-      const logs = JSON.parse(localStorage.getItem("ielts_attempt_logs") || "[]");
-      const count = logs.filter(x => x.nama.toLowerCase() === name.toLowerCase() && x.skill === "speaking").length;
-      document.getElementById("attemptBadge").textContent = String(count + 1);
-    }
-
     function switchPart(p) {
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 1; i <= 3; i++) {
         document.getElementById(`part-${i}`).classList.toggle("hidden", i !== p);
         document.getElementById(`tab-p-${i}`).classList.toggle("part-tab-active", i === p);
       }
@@ -282,75 +233,19 @@
       }, 1000);
     }
 
-    function startPrepTimer() { runCountdown("Persiapan Part 2", 60); }
-    function startSpeakTimer() { runCountdown("Bicara Part 2", 120); }
-
-    function calcOverall(l, r, w, s) {
-      const nums = [l, r, w, s].map(v => parseFloat(v)).filter(n => !isNaN(n) && n >= 0 && n <= 9);
-      if (!nums.length) return "-";
-      return (Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 2) / 2).toFixed(1);
-    }
-
-    function syncResultToPortal(studentName, bandStr, note) {
-      const now = new Date().toLocaleString("id-ID");
-      const logs = JSON.parse(localStorage.getItem("ielts_attempt_logs") || "[]");
-      const attempt = logs.filter(x => x.nama.toLowerCase() === studentName.toLowerCase() && x.skill === "speaking").length + 1;
-
-      const entry = {
-        id: "att-" + Date.now(),
-        nama: studentName,
-        testId: TEST_META.testId,
-        testTitle: TEST_META.testTitle,
-        skill: "speaking",
-        attempt,
-        bandScore: bandStr,
-        rawScore: "-",
-        maxScore: "-",
-        note: note || "",
-        submittedAt: now
-      };
-      logs.unshift(entry);
-      localStorage.setItem("ielts_attempt_logs", JSON.stringify(logs));
-      localStorage.setItem("ielts_last_attempt", JSON.stringify(entry));
-      localStorage.setItem("ielts_score_speaking", bandStr);
-
-      const recap = JSON.parse(localStorage.getItem("ielts_score_recap") || "[]");
-      const idx = recap.findIndex(r => r.nama.toLowerCase() === studentName.toLowerCase());
-      const cur = idx >= 0 ? { ...recap[idx] } : {
-        nama: studentName, listening: "-", reading: "-", writing: "-", speaking: "-", overall: "-", attemptsCount: 0
-      };
-      cur.speaking = bandStr;
-      cur.overall = calcOverall(cur.listening, cur.reading, cur.writing, cur.speaking);
-      cur.attemptsCount = (parseInt(cur.attemptsCount, 10) || 0) + 1;
-      cur.updatedAt = now;
-      if (idx >= 0) recap[idx] = cur;
-      else recap.unshift(cur);
-      localStorage.setItem("ielts_score_recap", JSON.stringify(recap));
-
-      updateAttemptBadge(studentName);
-    }
-
-    function submitSpeakingScore() {
-      const bandStr = parseFloat(document.getElementById("bandSelect").value || "7.0").toFixed(1);
-      const note = document.getElementById("examinerNote").value.trim();
-      const studentName = sessionStorage.getItem("ielts_student_name") || "Siswa IELTS";
-
-      syncResultToPortal(studentName, bandStr, note);
-
-      document.getElementById("savedBandText").textContent = bandStr;
-      document.getElementById("resultBanner").classList.remove("hidden");
+    function finishSpeakingSession() {
+      clearInterval(timerInterval);
+      document.getElementById("doneBanner").classList.remove("hidden");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function retakeSpeakingTest() {
-      if (!confirm("Mulai ulang sesi Speaking dari awal?")) return;
+    function resetSpeakingSession() {
       clearInterval(timerInterval);
       document.getElementById("timerLabel").textContent = "Timer Sesi";
       document.getElementById("timerDisplay").textContent = "14:00";
       document.getElementById("notesPart1").value = "";
       document.getElementById("notesPart2").value = "";
-      document.getElementById("examinerNote").value = "";
-      document.getElementById("resultBanner").classList.add("hidden");
+      document.getElementById("doneBanner").classList.add("hidden");
       switchPart(1);
     }
   </script>
