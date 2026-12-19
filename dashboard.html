@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Siswa — IELTS CBT Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 flex flex-col">
+
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-extrabold flex items-center justify-center shrink-0">IE</div>
+        <div class="truncate">
+          <h1 class="font-extrabold text-sm sm:text-base truncate">Dashboard Siswa IELTS CBT</h1>
+          <p id="studentMeta" class="text-[11px] text-slate-300 truncate">Memuat sesi...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="syncAllSources()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-xl transition">
+          Muat Ulang Soal
+        </button>
+        <button type="button" onclick="logoutStudent()" class="text-xs font-bold bg-red-600 hover:bg-red-700 text-white px-3.5 py-1.5 rounded-xl transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
+
+    <!-- Filter Skill + Pencarian -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div id="skillFilterTabs" class="flex flex-wrap gap-1.5">
+        <button type="button" data-skill="all" onclick="setActiveSkill('all')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-blue-900 text-white">Semua Soal</button>
+        <button type="button" data-skill="listening" onclick="setActiveSkill('listening')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Listening</button>
+        <button type="button" data-skill="reading" onclick="setActiveSkill('reading')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Reading</button>
+        <button type="button" data-skill="writing" onclick="setActiveSkill('writing')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Writing</button>
+        <button type="button" data-skill="speaking" onclick="setActiveSkill('speaking')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Speaking</button>
+        <button type="button" data-skill="combine" onclick="setActiveSkill('combine')" class="text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">Combine</button>
+      </div>
+      <input type="text" id="searchTestInput" oninput="renderTestsGrid()" placeholder="Cari judul tes..." class="w-full md:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-sm" />
+    </section>
+
+    <!-- Ringkasan per Skill -->
+    <section id="skillSectionsGrid" class="space-y-7"></section>
+  </main>
+
+  <script>
+    const KEYS = {
+      MANIFEST_CACHE: "ielts_manifest_cache",
+      COMBINE_BUNDLES: "ielts_combine_bundles",
+      CUSTOM_TESTS: "ielts_custom_html_tests"
+    };
+
+    const SKILL_META = {
+      listening: { label: "Listening", badge: "bg-sky-100 text-sky-900", btn: "bg-sky-700 hover:bg-sky-800" },
+      reading:   { label: "Reading",   badge: "bg-emerald-100 text-emerald-900", btn: "bg-emerald-700 hover:bg-emerald-800" },
+      writing:   { label: "Writing",   badge: "bg-amber-100 text-amber-950", btn: "bg-amber-600 hover:bg-amber-700" },
+      speaking:  { label: "Speaking",  badge: "bg-purple-100 text-purple-900", btn: "bg-purple-700 hover:bg-purple-800" },
+      combine:   { label: "Combine",   badge: "bg-indigo-100 text-indigo-900", btn: "bg-indigo-700 hover:bg-indigo-800" }
+    };
+
+    const BUILTIN_TESTS = [
+      { id: "def-l", title: "IELTS Listening CBT — Test 3", skill: "listening", duration: "30 Menit", file: "listening.html", source: "Bawaan" },
+      { id: "def-r", title: "IELTS Reading CBT — Test 3",  skill: "reading",   duration: "60 Menit", file: "reading.html",   source: "Bawaan" },
+      { id: "def-w", title: "IELTS Writing CBT — Test 3",  skill: "writing",   duration: "60 Menit", file: "writing.html",   source: "Bawaan" },
+      { id: "def-s", title: "IELTS Speaking CBT — Test 3", skill: "speaking",  duration: "14 Menit", file: "speaking.html",  source: "Bawaan" },
+      { id: "def-c", title: "IELTS Full Mock Test (Combine)", skill: "combine", duration: "164 Menit", file: "combine.html", source: "Bawaan" }
+    ];
+
+    let activeSkillFilter = "all";
+    let allTests = [];
+    let allowedSkills = ["listening", "reading", "writing", "speaking", "combine"];
+
+    function readJSON(key, fallback = []) {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch { return fallback; }
+    }
+
+    function guardStudentSession() {
+      const token = sessionStorage.getItem("ielts_auth_token");
+      if (!token) {
+        window.location.replace("index.html");
+        return false;
+      }
+      const name = sessionStorage.getItem("ielts_student_name") || "Siswa";
+      const pkg = sessionStorage.getItem("ielts_student_package") || "ALL";
+      document.getElementById("studentMeta").textContent = `Siswa: ${name} • Paket Akses: ${pkg}`;
+
+      try {
+        const parsed = JSON.parse(sessionStorage.getItem("ielts_student_allowed_skills") || "null");
+        if (Array.isArray(parsed) && parsed.length) allowedSkills = parsed;
+      } catch {}
+      return true;
+    }
+
+    function logoutStudent() {
+      try {
+        sessionStorage.removeItem("ielts_auth_token");
+        sessionStorage.removeItem("ielts_student_name");
+        sessionStorage.removeItem("ielts_student_package");
+        sessionStorage.removeItem("ielts_student_allowed_skills");
+      } catch {}
+      window.location.href = "index.html";
+    }
+
+    function normalizePath(file) {
+      const raw = String(file || "").trim();
+      if (!raw) return "listening.html";
+      if (/^combine\.html(\?|$)/i.test(raw)) return raw;
+      if (/^(listening|reading|writing|speaking)\.html(\?|$)/i.test(raw)) return raw;
+      if (/^tests\//i.test(raw)) return raw;
+      return `tests/${raw.replace(/^\/+/, "")}`;
+    }
+
+    async function syncAllSources() {
+      let manifestRemote = [];
+      try {
+        const res = await fetch("tests-manifest.json?v=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            manifestRemote = data;
+            try { localStorage.setItem(KEYS.MANIFEST_CACHE, JSON.stringify(data)); } catch {}
+          }
+        }
+      } catch {}
+
+      const manifestCache = readJSON(KEYS.MANIFEST_CACHE, []);
+      const bundles = readJSON(KEYS.COMBINE_BUNDLES, []);
+      const customTests = readJSON(KEYS.CUSTOM_TESTS, []);
+
+      const map = new Map();
+      BUILTIN_TESTS.forEach(t => map.set(t.file.toLowerCase(), t));
+
+      [...manifestCache, ...manifestRemote, ...bundles, ...customTests].forEach(item => {
+        if (!item || !item.file) return;
+        const file = normalizePath(item.file);
+        const skill = String(item.skill || "listening").toLowerCase();
+        map.set(file.toLowerCase(), {
+          id: item.id || file,
+          title: item.title || file,
+          skill,
+          duration: item.duration || (skill === "combine" ? "164 Menit" : "CBT"),
+          file,
+          source: skill === "combine" && item.combineType === "bundle" ? "Bundle" : "Manifest"
+        });
+      });
+
+      allTests = [...map.values()];
+      renderTestsGrid();
+    }
+
+    function setActiveSkill(skill) {
+      activeSkillFilter = skill;
+      document.querySelectorAll("#skillFilterTabs button").forEach(btn => {
+        btn.className = btn.dataset.skill === skill
+          ? "text-xs font-bold px-3.5 py-2 rounded-xl bg-blue-900 text-white"
+          : "text-xs font-bold px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
+      renderTestsGrid();
+    }
+
+    function openTestItem(encodedFile, skill) {
+      const file = decodeURIComponent(encodedFile);
+      if (skill === "combine" || /^combine\.html(\?|$)/i.test(file)) {
+        window.location.href = file;
+        return;
+      }
+      const sep = file.includes("?") ? "&" : "?";
+      window.location.href = `${file}${sep}skill=${encodeURIComponent(skill)}&from=dashboard`;
+    }
+
+    function renderTestsGrid() {
+      const q = (document.getElementById("searchTestInput").value || "").toLowerCase().trim();
+      const container = document.getElementById("skillSectionsGrid");
+      const order = activeSkillFilter === "all"
+        ? ["listening", "reading", "writing", "speaking", "combine"]
+        : [activeSkillFilter];
+
+      const sectionsHtml = order.map(skill => {
+        const meta = SKILL_META[skill] || SKILL_META.listening;
+        const isAllowed = allowedSkills.includes("all") || allowedSkills.includes(skill);
+        const items = allTests.filter(t =>
+          t.skill === skill &&
+          (!q || t.title.toLowerCase().includes(q) || t.file.toLowerCase().includes(q))
+        );
+
+        const cards = items.length
+          ? items.map(t => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4 ${isAllowed ? "" : "opacity-60"}">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${meta.badge}">${meta.label}</span>
+                    <span class="text-[11px] font-semibold text-slate-500">${t.duration}</span>
+                  </div>
+                  <h3 class="font-extrabold text-slate-900 text-base leading-snug">${t.title}</h3>
+                  <p class="font-mono text-[11px] text-slate-500 truncate">${t.file}</p>
+                </div>
+                ${isAllowed
+                  ? `<button type="button" onclick="openTestItem('${encodeURIComponent(t.file)}', '${skill}')" class="w-full ${meta.btn} text-white font-bold text-xs sm:text-sm py-2.5 rounded-xl transition">
+                       Kerjakan Soal &rarr;
+                     </button>`
+                  : `<button type="button" disabled class="w-full bg-slate-200 text-slate-500 font-bold text-xs sm:text-sm py-2.5 rounded-xl cursor-not-allowed">
+                       Terkunci (Paket Akses)
+                     </button>`
+                }
+              </div>
+            `).join("")
+          : `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center text-xs text-slate-500">Belum ada soal ${meta.label} tersedia.</div>`;
+
+        return `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-extrabold text-slate-900">${meta.label}</h2>
+              <span class="text-xs font-bold text-slate-500">${items.length} paket</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${cards}</div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = sectionsHtml;
+    }
+
+    if (guardStudentSession()) {
+      syncAllSources();
+    }
+  </script>
+</body>
+</html>
