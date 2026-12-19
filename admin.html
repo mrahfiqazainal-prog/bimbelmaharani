@@ -56,7 +56,7 @@
         <a href="index.html" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">&larr; Landing</a>
         <div>
           <span class="font-extrabold text-base sm:text-lg tracking-tight">IELTS<span class="text-amber-400">Admin</span></span>
-          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">HTML Bank + Combine + GitHub</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">v3.1 Full • GitHub + Combine</span>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -76,7 +76,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm space-y-1">
         <button onclick="switchPanel('overview')" id="menu-overview" class="nav-active w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold transition">Ringkasan</button>
         <button onclick="switchPanel('bank')" id="menu-bank" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Daftar Bank Soal</button>
-        <button onclick="switchPanel('tests')" id="menu-tests" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Upload HTML &amp; Combine</button>
+        <button onclick="switchPanel('tests')" id="menu-tests" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Tambah Soal &amp; Combine</button>
         <button onclick="switchPanel('students')" id="menu-students" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Siswa &amp; GitHub</button>
         <button onclick="switchPanel('scores')" id="menu-scores" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Rekapan Nilai</button>
         <button onclick="switchPanel('reports')" id="menu-reports" class="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">Laporan Hasil</button>
@@ -116,7 +116,7 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openSpeakingEvalModal(studentsList[0]?.nama_siswa || '')" class="text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded-xl">Nilai Speaking Guru</button>
-            <button onclick="switchPanel('tests')" class="text-xs font-bold bg-indigo-700 text-white px-4 py-2 rounded-xl">+ Upload HTML / Combine</button>
+            <button onclick="switchPanel('tests')" class="text-xs font-bold bg-indigo-700 text-white px-4 py-2 rounded-xl">+ Tambah Soal / Combine</button>
             <button onclick="switchPanel('students')" class="text-xs font-bold bg-blue-900 text-white px-4 py-2 rounded-xl">+ Tambah Siswa</button>
           </div>
         </div>
@@ -194,12 +194,12 @@
         </div>
       </section>
 
-      <!-- PANEL UPLOAD HTML & COMBINE -->
+      <!-- PANEL TAMBAH SOAL & COMBINE (2 VERSI) -->
       <section id="panel-tests" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Upload Soal HTML (<code>tests/</code>) &amp; Combine Builder</h2>
-            <p class="text-xs text-slate-500">Upload seluruh soal berupa <code>.html</code>, auto-patch tombol Dashboard, push ke GitHub, dan rakit Combine dari soal lama/upload.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Tambah Soal (<code>tests/</code>) &amp; Combine 2 Versi</h2>
+            <p class="text-xs text-slate-500">Upload file <code>.html</code> untuk semua skill, atau khusus Combine pilih <strong>1. Upload HTML Manual</strong> maupun <strong>2. Ambil Soal yang Ada</strong>.</p>
           </div>
           <div class="flex gap-2">
             <button type="button" onclick="syncManifestFromRepoAdmin()" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl">Sync Manifest</button>
@@ -207,113 +207,155 @@
           </div>
         </div>
 
-        <!-- Combine Builder 2 Mode -->
-        <div class="border border-indigo-200 bg-indigo-50/50 rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Combine Builder</span>
-              <h3 class="text-base font-extrabold text-slate-900">Buat Paket Combine (Template / Gabungan Soal Lama &amp; Upload)</h3>
-            </div>
-            <select id="combineTypeSelect" onchange="toggleCombineMode()" class="px-3 py-2 rounded-xl border border-indigo-300 bg-white text-xs font-bold text-slate-800">
-              <option value="template">Mode 1: Pakai Template</option>
-              <option value="bundle">Mode 2: Gabungan Soal yang Ada (L + R + W + S)</option>
-            </select>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <input type="text" id="combineTitleInput" placeholder="Judul Paket (mis. Full Mock Test 1)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            <input type="text" id="combineDurationInput" value="164 Menit" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm" />
-            <input type="text" id="combineTemplateFile" value="combine.html" placeholder="File template (combine.html atau tests/combine1.html)" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-mono" />
-          </div>
-
-          <div id="combineBundlePicker" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-            <div>
-              <label class="block text-[11px] font-bold text-sky-900 mb-1">Pilih Listening</label>
-              <select id="cmbPickListening" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-emerald-900 mb-1">Pilih Reading</label>
-              <select id="cmbPickReading" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-amber-900 mb-1">Pilih Writing</label>
-              <select id="cmbPickWriting" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-purple-900 mb-1">Pilih Speaking</label>
-              <select id="cmbPickSpeaking" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="saveCombinePackage(false)" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Simpan Combine ke Daftar</button>
-            <button type="button" onclick="saveCombinePackage(true)" class="bg-slate-900 hover:bg-blue-950 text-white text-xs font-bold px-4 py-2.5 rounded-xl">Simpan &amp; Push ke tests-manifest.json</button>
-          </div>
-        </div>
-
-        <!-- Upload Soal HTML -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Judul Paket Tes</label>
-            <input type="text" id="testTitle" placeholder="IELTS Listening Test 4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input type="text" id="testTitle" placeholder="IELTS Combine Full Mock 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Modul Skill</label>
-            <select id="testSkill" onchange="syncSuggestedFilename()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+            <select id="testSkill" onchange="handleTestSkillChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
               <option value="listening">Listening</option>
               <option value="reading">Reading</option>
               <option value="writing">Writing</option>
               <option value="speaking">Speaking</option>
-              <option value="combine">Combine</option>
+              <option value="combine">Combine (2 Versi)</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Path File HTML (Otomatis)</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="testFilename" placeholder="tests/listening1.html" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50" />
-              <button type="button" onclick="syncSuggestedFilename()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100 shrink-0">Auto</button>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Durasi</label>
+            <input type="text" id="combineDurationInput" value="164 Menit" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white" />
+          </div>
+        </div>
+
+        <!-- Kartu Khusus Combine: 2 Versi -->
+        <div id="combineModeCard" class="hidden border border-indigo-200 bg-indigo-50/60 rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Khusus Soal Combine</span>
+              <h3 class="text-sm font-extrabold text-slate-900">Pilih Versi Pembuatan Combine</h3>
+            </div>
+            <div class="inline-flex rounded-xl bg-white p-1 border border-indigo-200">
+              <button type="button" id="btnCombineUpload" onclick="setCombineVersion('upload')" class="text-xs font-bold px-3.5 py-1.5 rounded-lg bg-indigo-700 text-white">
+                1. Upload HTML Manual
+              </button>
+              <button type="button" id="btnCombineExisting" onclick="setCombineVersion('bundle')" class="text-xs font-bold px-3.5 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100">
+                2. Ambil Soal yang Ada
+              </button>
+            </div>
+          </div>
+
+          <!-- Versi 1: Upload HTML Manual -->
+          <div id="combineVersionUpload" class="space-y-3 bg-white border border-indigo-100 rounded-xl p-4">
+            <p class="text-xs text-slate-600">
+              Upload/tempel satu file <code>.html</code> utuh untuk Combine, lalu klik <strong>Upload &amp; Push ke tests/</strong> di bawah.
+            </p>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Path File HTML Combine</label>
+              <div class="flex gap-1.5">
+                <input type="text" id="testFilename" placeholder="tests/combine1.html" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50" />
+                <button type="button" onclick="syncSuggestedFilename()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100 shrink-0">Auto</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Versi 2: Ambil Soal yang Sudah Ada -->
+          <div id="combineVersionExisting" class="hidden space-y-3 bg-white border border-indigo-100 rounded-xl p-4">
+            <p class="text-xs text-slate-600">
+              Rakit Combine dari soal <strong>Listening, Reading, Writing, dan Speaking</strong> yang sudah ada di bank soal/upload.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-sky-900 mb-1">Listening</label>
+                <select id="cmbPickListening" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-emerald-900 mb-1">Reading</label>
+                <select id="cmbPickReading" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-amber-900 mb-1">Writing</label>
+                <select id="cmbPickWriting" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-purple-900 mb-1">Speaking</label>
+                <select id="cmbPickSpeaking" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold"></select>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="saveCombineFromExisting(false)" class="bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                Simpan Paket Combine
+              </button>
+              <button type="button" onclick="saveCombineFromExisting(true)" class="bg-slate-900 hover:bg-blue-950 text-white text-xs font-bold px-4 py-2.5 rounded-xl">
+                Simpan &amp; Push Manifest ke GitHub
+              </button>
             </div>
           </div>
         </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-bold text-slate-700">Kode HTML Soal</label>
+        <!-- Path File untuk Non-Combine -->
+        <div id="nonCombinePathRow" class="max-w-md">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Path File HTML (Otomatis)</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="testFilenameNonCombine" placeholder="tests/listening1.html" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50" />
+            <button type="button" onclick="syncSuggestedFilename()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100 shrink-0">Auto</button>
+          </div>
+        </div>
+
+        <!-- Editor HTML Manual -->
+        <div id="manualHtmlEditorSection" class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">Kode / File HTML Soal</label>
             <label class="text-xs font-bold text-blue-800 hover:underline cursor-pointer">
               + Upload File .html
               <input type="file" accept=".html,.htm" onchange="handleHtmlUpload(event)" class="hidden" />
             </label>
           </div>
-          <textarea id="testHtmlCode" rows="8" oninput="updateHtmlPreview()" placeholder="Tempel kode HTML soal atau upload file .html..." class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50"></textarea>
+          <textarea id="testHtmlCode" rows="8" oninput="updateHtmlPreview()" placeholder="Tempel atau upload file .html..." class="w-full p-3.5 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50"></textarea>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
+            <input type="checkbox" id="autoPatchDashboard" checked class="rounded border-slate-300" />
+            Auto-patch tombol/link Dashboard agar mengarah ke root <code>index.html</code> (anti 404 di <code>/tests/</code>)
+          </label>
+
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" onclick="pushHtmlTestToGitHub()" id="pushHtmlGhBtn" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
+              Upload &amp; Push ke tests/ (GitHub)
+            </button>
+            <button type="button" onclick="saveHtmlTest()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+              Simpan Cache Lokal
+            </button>
+            <button type="button" onclick="downloadHtmlTest()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+              Unduh .html
+            </button>
+            <button type="button" onclick="togglePreviewBox()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+              Live Preview
+            </button>
+          </div>
+
+          <div id="previewBox" class="hidden border border-slate-300 rounded-xl overflow-hidden bg-slate-100">
+            <div class="bg-slate-800 text-slate-200 text-xs font-semibold px-4 py-2">Live Preview (Sandboxed)</div>
+            <iframe id="htmlPreviewFrame" sandbox="allow-scripts" class="w-full h-72 bg-white border-0"></iframe>
+          </div>
         </div>
 
-        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700">
-          <input type="checkbox" id="autoPatchDashboard" checked class="rounded border-slate-300" />
-          Auto-patch tombol/link Dashboard agar mengarah ke root <code>index.html</code> (anti 404 di <code>/tests/</code>)
-        </label>
-
-        <div class="flex flex-wrap gap-2.5">
-          <button type="button" onclick="pushHtmlTestToGitHub()" id="pushHtmlGhBtn" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
-            Upload &amp; Push ke tests/ (GitHub)
-          </button>
-          <button type="button" onclick="saveHtmlTest()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-            Simpan Cache Lokal
-          </button>
-          <button type="button" onclick="downloadHtmlTest()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-            Unduh .html
-          </button>
-          <button type="button" onclick="togglePreviewBox()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
-            Live Preview
-          </button>
-        </div>
         <p id="htmlGhStatus" class="hidden text-xs font-semibold"></p>
 
-        <div id="previewBox" class="hidden border border-slate-300 rounded-xl overflow-hidden bg-slate-100">
-          <div class="bg-slate-800 text-slate-200 text-xs font-semibold px-4 py-2">Live Preview (Sandboxed)</div>
-          <iframe id="htmlPreviewFrame" sandbox="allow-scripts" class="w-full h-72 bg-white border-0"></iframe>
+        <!-- Daftar Paket Combine (Bundle) -->
+        <div class="space-y-2 pt-4 border-t border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700">
+              Daftar Paket Combine (Bundle L + R + W + S)
+            </h3>
+            <button type="button" onclick="clearAllCombineBundles(true)" class="text-[11px] font-bold text-red-600 hover:underline">
+              Hapus Semua Bundle
+            </button>
+          </div>
+          <div id="adminCombineBundlesList" class="space-y-2 text-xs"></div>
         </div>
 
-        <div class="space-y-2 pt-3 border-t border-slate-200">
+        <!-- Daftar Soal Published & Lokal -->
+        <div class="space-y-2 pt-4 border-t border-slate-200">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Daftar Soal Published &amp; Lokal</h3>
           <div id="adminCustomTestsList" class="space-y-2 text-xs"></div>
         </div>
@@ -339,15 +381,21 @@
           Status Excel: Belum ada file dimuat.
         </p>
 
+        <!-- Blok Token & Push GitHub -->
         <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-950">Sinkronisasi Otomatis ke GitHub</h3>
-              <p class="text-[11px] text-slate-600">Memerlukan fine-grained token dengan izin <strong>Contents: Read and write</strong>.</p>
+              <p class="text-[11px] text-slate-600">Gunakan fine-grained token dengan izin <strong>Contents: Read and write</strong>.</p>
             </div>
-            <button type="button" onclick="pushExcelToGitHub()" id="pushGhBtn" class="text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-lg transition">
-              Push passwords.xlsx ke GitHub
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="clearGhToken()" class="text-xs font-bold bg-white hover:bg-red-50 text-red-700 border border-red-200 px-3 py-2 rounded-lg transition">
+                Hapus Token
+              </button>
+              <button type="button" onclick="pushExcelToGitHub()" id="pushGhBtn" class="text-xs font-bold bg-blue-900 hover:bg-blue-950 text-white px-4 py-2 rounded-lg transition">
+                Push passwords.xlsx ke GitHub
+              </button>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
             <input type="text" id="ghOwner" placeholder="Username GitHub" class="px-3 py-2 rounded-lg border border-blue-200 bg-white" />
@@ -414,20 +462,10 @@
           <div class="flex flex-wrap gap-2">
             <button onclick="openSpeakingEvalModal()" class="text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white px-3.5 py-2 rounded-xl">Nilai Speaking</button>
             <button onclick="openScoreModal()" class="text-xs font-bold bg-blue-900 text-white px-3.5 py-2 rounded-xl">+ Input / Edit</button>
-            <label class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3.5 py-2 rounded-xl cursor-pointer">
-              Import CSV
-              <input type="file" accept=".csv" onchange="importRecapCSV(event)" class="hidden" />
-            </label>
             <button onclick="exportRecapCSV()" class="text-xs font-bold bg-emerald-600 text-white px-3.5 py-2 rounded-xl">Export CSV</button>
             <button onclick="exportRecapXLSX()" class="text-xs font-bold bg-amber-500 text-slate-950 px-3.5 py-2 rounded-xl">Export XLSX</button>
           </div>
         </div>
-
-        <div class="flex gap-3">
-          <input type="text" id="scoreSearchInput" oninput="renderScoresTable()" placeholder="Cari nama siswa..." class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-sm" />
-          <button onclick="clearAllRecaps()" class="text-xs font-bold text-red-600 border border-red-200 hover:bg-red-50 px-4 py-2 rounded-xl">Reset Rekap</button>
-        </div>
-
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
@@ -455,30 +493,8 @@
             <h2 class="text-lg font-extrabold text-slate-900">Laporan Hasil Pengerjaan</h2>
             <p class="text-xs text-slate-500">Log lengkap setiap percobaan (termasuk Combine &amp; penilaian Speaking guru).</p>
           </div>
-          <div class="flex gap-2 no-print">
-            <button onclick="exportReportCSV()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl">Export Laporan CSV</button>
-            <button onclick="window.print()" class="text-xs font-bold bg-slate-900 hover:bg-blue-950 text-white px-3.5 py-2 rounded-xl">Print / PDF</button>
-          </div>
+          <button onclick="exportReportCSV()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl">Export Laporan CSV</button>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200"><span class="text-[11px] font-bold text-sky-800 block">Avg Listening</span><span id="repAvgL" class="text-xl font-extrabold text-sky-950">-</span></div>
-          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200"><span class="text-[11px] font-bold text-emerald-800 block">Avg Reading</span><span id="repAvgR" class="text-xl font-extrabold text-emerald-950">-</span></div>
-          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200"><span class="text-[11px] font-bold text-amber-800 block">Avg Writing</span><span id="repAvgW" class="text-xl font-extrabold text-amber-950">-</span></div>
-          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200"><span class="text-[11px] font-bold text-purple-800 block">Avg Speaking</span><span id="repAvgS" class="text-xl font-extrabold text-purple-950">-</span></div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row gap-3 no-print">
-          <input type="text" id="reportSearchInput" oninput="renderReportsPanel()" placeholder="Filter nama siswa atau judul tes..." class="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-sm" />
-          <select id="reportSkillFilter" onchange="renderReportsPanel()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
-            <option value="all">Semua Skill</option>
-            <option value="listening">Listening</option>
-            <option value="reading">Reading</option>
-            <option value="writing">Writing</option>
-            <option value="speaking">Speaking</option>
-          </select>
-        </div>
-
         <div class="overflow-x-auto border border-slate-200 rounded-xl">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead class="bg-slate-100 text-slate-700 font-bold border-b border-slate-200">
@@ -605,6 +621,7 @@
     let studentsList = [];
     let loadedSheetName = "Sheet1";
     let activeBankSkill = "all";
+    let combineVersion = "upload";
 
     function readJSON(k, fb = []) {
       try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fb)); } catch { return fb; }
@@ -663,10 +680,7 @@
           ? "nav-active w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold transition"
           : "w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition";
       });
-      if (name === "tests") {
-        syncSuggestedFilename();
-        toggleCombineMode();
-      }
+      if (name === "tests") handleTestSkillChange();
       refreshAllAdmin();
     }
 
@@ -792,13 +806,31 @@
     }
 
     // ==================== GITHUB CONTENTS API ====================
-    (function loadGhConfig() {
+    function loadGhConfig() {
       const saved = readJSON(KEYS.GH_CONFIG, {});
-      document.getElementById("ghOwner").value = saved.owner || "";
-      document.getElementById("ghRepo").value = saved.repo || "";
-      document.getElementById("ghPath").value = saved.path || "passwords.xlsx";
-      document.getElementById("ghToken").value = saved.token || "";
-    })();
+      const ownerEl = document.getElementById("ghOwner");
+      const repoEl = document.getElementById("ghRepo");
+      const pathEl = document.getElementById("ghPath");
+      const tokenEl = document.getElementById("ghToken");
+      if (ownerEl) ownerEl.value = saved.owner || "";
+      if (repoEl) repoEl.value = saved.repo || "";
+      if (pathEl) pathEl.value = saved.path || "passwords.xlsx";
+      if (tokenEl) tokenEl.value = saved.token || "";
+    }
+
+    function clearGhToken() {
+      const saved = readJSON(KEYS.GH_CONFIG, {});
+      delete saved.token;
+      writeJSON(KEYS.GH_CONFIG, saved);
+      const tokenEl = document.getElementById("ghToken");
+      if (tokenEl) tokenEl.value = "";
+      const statusEl = document.getElementById("ghPushStatus");
+      if (statusEl) {
+        statusEl.textContent = "Token GitHub dihapus dari cache lokal.";
+        statusEl.className = "text-xs font-semibold text-slate-600";
+        statusEl.classList.remove("hidden");
+      }
+    }
 
     function uint8ToBase64(uint8) {
       let binary = "";
@@ -907,14 +939,19 @@
       }
     }
 
-    // ==================== SOAL HTML, BANK & COMBINE ====================
+    // ==================== SOAL HTML, BANK & COMBINE 2 VERSI ====================
     function normalizeTestFilePath(filename) {
       const raw = String(filename || "").trim();
-      if (/^combine\.html\?bundle=/i.test(raw)) return raw;
-      if (raw.toLowerCase() === "combine.html") return "combine.html";
+      if (/^combine\.html(\?|$)/i.test(raw)) return raw;
       const clean = raw.replace(/^\/+/, "").replace(/^tests\//i, "");
       const base = clean || "test.html";
       return `${TESTS_DIR}/${base.toLowerCase().endsWith(".html") ? base : `${base}.html`}`;
+    }
+
+    function getActiveFilenameInput() {
+      const skill = document.getElementById("testSkill")?.value;
+      if (skill === "combine") return document.getElementById("testFilename");
+      return document.getElementById("testFilenameNonCombine");
     }
 
     function patchDashboardLinksForTestsFolder(htmlCode) {
@@ -986,19 +1023,13 @@ ${guardMarker}
             if (Array.isArray(data)) writeJSON(KEYS.MANIFEST_CACHE, data);
           }
         } catch {}
-        renderAdminCustomTests();
-        renderQuestionBankTable();
-        populateCombinePickers();
-        refreshKPIs();
+        refreshAllAdmin();
         return;
       }
       try {
         const items = await fetchRepoManifest(gh);
         writeJSON(KEYS.MANIFEST_CACHE, items);
-        renderAdminCustomTests();
-        renderQuestionBankTable();
-        populateCombinePickers();
-        refreshKPIs();
+        refreshAllAdmin();
         statusEl.textContent = `Manifest tersinkron dari GitHub (${items.length} paket).`;
         statusEl.className = "text-xs font-semibold text-emerald-700";
         statusEl.classList.remove("hidden");
@@ -1050,64 +1081,33 @@ ${guardMarker}
       return [...map.values()];
     }
 
-    function setBankFilter(skill) {
-      activeBankSkill = skill;
-      document.querySelectorAll("#bankFilterPills button").forEach(btn => {
-        btn.className = btn.dataset.skill === skill
-          ? "text-xs font-bold px-3 py-1.5 rounded-full bg-blue-900 text-white"
-          : "text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200";
-      });
-      renderQuestionBankTable();
-    }
-
-    function renderQuestionBankTable() {
-      const q = (document.getElementById("bankSearchInput")?.value || "").toLowerCase().trim();
-      const rows = getAllBankTests().filter(t => {
-        const matchSkill = activeBankSkill === "all" || t.skill === activeBankSkill;
-        const matchQuery = !q || t.title.toLowerCase().includes(q) || t.file.toLowerCase().includes(q);
-        return matchSkill && matchQuery;
-      });
-      const tbody = document.getElementById("questionBankBody");
-      if (!tbody) return;
-      tbody.innerHTML = rows.length
-        ? rows.map(t => {
-            const typeTag = t.skill === "combine" && t.combineType
-              ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 ml-1.5">${t.combineType === "bundle" ? "Gabungan" : "Template"}</span>`
-              : "";
-            return `
-              <tr>
-                <td class="py-3 px-4 font-bold text-slate-900">${t.title}${typeTag}</td>
-                <td class="py-3 px-3 text-center"><span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full ${BANK_BADGE[t.skill] || "bg-slate-100 text-slate-700"}">${t.skill}</span></td>
-                <td class="py-3 px-3 text-center text-xs font-semibold text-slate-600">${t.duration}</td>
-                <td class="py-3 px-4 font-mono text-xs text-slate-600">${t.file}</td>
-                <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
-                  <a href="${t.file}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-800 hover:underline">Buka</a>
-                  ${t.custom && !t.file.startsWith("combine.html?bundle=") ? `<button type="button" onclick="loadTestToEditor('${encodeURIComponent(t.file)}')" class="text-xs font-bold text-slate-700 hover:underline">Edit</button>` : ""}
-                  ${t.custom ? `<button type="button" onclick="unpublishHtmlTest('${encodeURIComponent(t.file)}', '${encodeURIComponent(t.title)}')" class="text-xs font-bold text-red-600 hover:underline">Unpublish</button>` : ""}
-                </td>
-              </tr>
-            `;
-          }).join("")
-        : `<tr><td colspan="5" class="py-6 text-center text-slate-400">Tidak ada soal yang cocok.</td></tr>`;
-    }
-
-    function loadTestToEditor(encodedFile) {
-      const file = decodeURIComponent(encodedFile);
-      const item = getAllBankTests().find(t => t.file.toLowerCase() === file.toLowerCase());
-      const localCache = readJSON(KEYS.CUSTOM_TESTS, []).find(t => normalizeTestFilePath(t.file).toLowerCase() === file.toLowerCase());
-      if (item) {
-        document.getElementById("testTitle").value = item.title;
-        document.getElementById("testSkill").value = item.skill;
-        document.getElementById("testFilename").value = item.file;
+    function handleTestSkillChange() {
+      const skill = document.getElementById("testSkill").value;
+      const isCombine = skill === "combine";
+      document.getElementById("combineModeCard").classList.toggle("hidden", !isCombine);
+      document.getElementById("nonCombinePathRow").classList.toggle("hidden", isCombine);
+      if (isCombine) {
+        setCombineVersion(combineVersion);
+      } else {
+        document.getElementById("manualHtmlEditorSection").classList.remove("hidden");
+        syncSuggestedFilename();
       }
-      document.getElementById("testHtmlCode").value = localCache?.htmlCode || "";
-      switchPanel("tests");
     }
 
-    function toggleCombineMode() {
-      const mode = document.getElementById("combineTypeSelect").value;
-      document.getElementById("combineBundlePicker").classList.toggle("hidden", mode !== "bundle");
-      populateCombinePickers();
+    function setCombineVersion(mode) {
+      combineVersion = mode === "bundle" ? "bundle" : "upload";
+      const isBundle = combineVersion === "bundle";
+      document.getElementById("btnCombineUpload").className = !isBundle
+        ? "text-xs font-bold px-3.5 py-1.5 rounded-lg bg-indigo-700 text-white"
+        : "text-xs font-bold px-3.5 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100";
+      document.getElementById("btnCombineExisting").className = isBundle
+        ? "text-xs font-bold px-3.5 py-1.5 rounded-lg bg-indigo-700 text-white"
+        : "text-xs font-bold px-3.5 py-1.5 rounded-lg text-slate-700 hover:bg-slate-100";
+      document.getElementById("combineVersionUpload").classList.toggle("hidden", isBundle);
+      document.getElementById("combineVersionExisting").classList.toggle("hidden", !isBundle);
+      document.getElementById("manualHtmlEditorSection").classList.toggle("hidden", isBundle);
+      if (isBundle) populateCombinePickers();
+      else syncSuggestedFilename();
     }
 
     function populateCombinePickers() {
@@ -1122,31 +1122,21 @@ ${guardMarker}
       });
     }
 
-    async function saveCombinePackage(pushManifest = false) {
-      const type = document.getElementById("combineTypeSelect").value;
-      const title = document.getElementById("combineTitleInput").value.trim() ||
-        (type === "template" ? "Combine Template" : "Combine Gabungan Soal");
+    async function saveCombineFromExisting(pushManifest = false) {
+      const title = document.getElementById("testTitle").value.trim() || "Combine Gabungan Soal";
       const duration = document.getElementById("combineDurationInput").value.trim() || "164 Menit";
       const id = "cmb-" + Date.now();
-
-      let entry;
-      if (type === "template") {
-        const rawTpl = (document.getElementById("combineTemplateFile").value || "combine.html").trim();
-        const tplFile = rawTpl.toLowerCase() === "combine.html" ? "combine.html" : normalizeTestFilePath(rawTpl);
-        entry = { id, title, skill: "combine", combineType: "template", duration, file: tplFile, custom: true };
-      } else {
-        entry = {
-          id, title, skill: "combine", combineType: "bundle", duration,
-          file: `combine.html?bundle=${encodeURIComponent(id)}`,
-          sections: {
-            listening: document.getElementById("cmbPickListening").value,
-            reading: document.getElementById("cmbPickReading").value,
-            writing: document.getElementById("cmbPickWriting").value,
-            speaking: document.getElementById("cmbPickSpeaking").value
-          },
-          custom: true
-        };
-      }
+      const entry = {
+        id, title, skill: "combine", combineType: "bundle", duration,
+        file: `combine.html?bundle=${encodeURIComponent(id)}`,
+        sections: {
+          listening: document.getElementById("cmbPickListening").value,
+          reading: document.getElementById("cmbPickReading").value,
+          writing: document.getElementById("cmbPickWriting").value,
+          speaking: document.getElementById("cmbPickSpeaking").value
+        },
+        custom: true
+      };
 
       const bundles = readJSON(KEYS.COMBINE_BUNDLES, []).filter(b => b.id !== id);
       bundles.unshift(entry);
@@ -1158,14 +1148,125 @@ ${guardMarker}
 
       if (pushManifest) {
         const gh = getGhConfigOrWarn();
-        if (!gh) return alert("Isi konfigurasi GitHub dulu untuk push tests-manifest.json.");
-        await ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(manifest, null, 2)), `Add combine package ${title}`);
+        if (!gh) return alert("Lengkapi konfigurasi GitHub dulu untuk push tests-manifest.json.");
+        await ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(manifest, null, 2)), `Add combine bundle ${title}`);
       }
 
-      renderAdminCustomTests();
+      refreshAllAdmin();
+      alert(`Paket Combine "${title}" tersimpan.`);
+    }
+
+    function renderCombineBundlesList() {
+      const container = document.getElementById("adminCombineBundlesList");
+      if (!container) return;
+      const bundles = readJSON(KEYS.COMBINE_BUNDLES, []);
+      if (!bundles.length) {
+        container.innerHTML = `<p class="text-slate-400">Belum ada paket Combine (bundle) tersimpan.</p>`;
+        return;
+      }
+      container.innerHTML = bundles.map(b => {
+        const secs = b.sections || {};
+        const url = b.file || `combine.html?bundle=${encodeURIComponent(b.id)}`;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-indigo-50/50 border border-indigo-200 rounded-xl px-4 py-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold text-slate-900">${b.title || b.id}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">Gabungan</span>
+                <span class="text-[11px] text-slate-500">${b.duration || "164 Menit"}</span>
+              </div>
+              <p class="font-mono text-[11px] text-slate-600 truncate mt-1">
+                L: ${secs.listening || "-"} | R: ${secs.reading || "-"} | W: ${secs.writing || "-"} | S: ${secs.speaking || "-"}
+              </p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <a href="${url}" target="_blank" rel="noopener noreferrer" class="text-blue-800 font-semibold hover:underline">Buka</a>
+              <button type="button" onclick="deleteCombineBundle('${encodeURIComponent(b.id)}')" class="bg-red-600 hover:bg-red-700 text-white font-bold px-3 py-1.5 rounded-lg transition">
+                Hapus Bundle
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function deleteCombineBundle(encodedId) {
+      const bundleId = decodeURIComponent(encodedId || "");
+      const bundles = readJSON(KEYS.COMBINE_BUNDLES, []);
+      const target = bundles.find(b => b.id === bundleId);
+      const title = target?.title || bundleId;
+      const targetFile = (target?.file || `combine.html?bundle=${encodeURIComponent(bundleId)}`).toLowerCase();
+
+      const gh = getGhConfigOrWarn();
+      if (!confirm(gh ? `Hapus paket Combine "${title}" dari lokal & tests-manifest.json GitHub?` : `Hapus paket Combine "${title}" dari lokal?`)) return;
+
+      writeJSON(KEYS.COMBINE_BUNDLES, bundles.filter(b => b.id !== bundleId));
+      const nextManifest = readJSON(KEYS.MANIFEST_CACHE, []).filter(m => m.id !== bundleId && String(m.file || "").toLowerCase() !== targetFile);
+      writeJSON(KEYS.MANIFEST_CACHE, nextManifest);
+
+      const statusEl = document.getElementById("htmlGhStatus");
+      if (gh) {
+        try {
+          const remote = await fetchRepoManifest(gh);
+          const filtered = remote.filter(m => m.id !== bundleId && String(m.file || "").toLowerCase() !== targetFile);
+          await ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(filtered, null, 2)), `Remove combine bundle ${title}`);
+          writeJSON(KEYS.MANIFEST_CACHE, filtered);
+          if (statusEl) { statusEl.textContent = `Bundle "${title}" dihapus dari lokal & GitHub.`; statusEl.className = "text-xs font-semibold text-emerald-700"; statusEl.classList.remove("hidden"); }
+        } catch (err) {
+          if (statusEl) { statusEl.textContent = `Bundle dihapus lokal, gagal update GitHub: ${err.message}`; statusEl.className = "text-xs font-semibold text-amber-700"; statusEl.classList.remove("hidden"); }
+        }
+      }
+      refreshAllAdmin();
+    }
+
+    function clearAllCombineBundles(pushManifest = false) {
+      const bundles = readJSON(KEYS.COMBINE_BUNDLES, []);
+      if (!bundles.length || !confirm(`Hapus semua (${bundles.length}) paket Combine?`)) return;
+      const ids = new Set(bundles.map(b => b.id));
+      const files = new Set(bundles.map(b => String(b.file || "").toLowerCase()));
+      writeJSON(KEYS.COMBINE_BUNDLES, []);
+      const nextManifest = readJSON(KEYS.MANIFEST_CACHE, []).filter(m => !ids.has(m.id) && !files.has(String(m.file || "").toLowerCase()));
+      writeJSON(KEYS.MANIFEST_CACHE, nextManifest);
+      if (pushManifest) {
+        const gh = getGhConfigOrWarn();
+        if (gh) ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(nextManifest, null, 2)), "Clear combine bundles").catch(() => {});
+      }
+      refreshAllAdmin();
+    }
+
+    function setBankFilter(skill) {
+      activeBankSkill = skill;
+      document.querySelectorAll("#bankFilterPills button").forEach(btn => {
+        btn.className = btn.dataset.skill === skill
+          ? "text-xs font-bold px-3 py-1.5 rounded-full bg-blue-900 text-white"
+          : "text-xs font-bold px-3 py-1.5 rounded-full bg-slate-100 text-slate-700 hover:bg-slate-200";
+      });
       renderQuestionBankTable();
-      refreshKPIs();
-      alert(`Paket "${title}" tersimpan.`);
+    }
+
+    function renderQuestionBankTable() {
+      const q = (document.getElementById("bankSearchInput")?.value || "").toLowerCase().trim();
+      const rows = getAllBankTests().filter(t => (activeBankSkill === "all" || t.skill === activeBankSkill) && (!q || t.title.toLowerCase().includes(q) || t.file.toLowerCase().includes(q)));
+      const tbody = document.getElementById("questionBankBody");
+      tbody.innerHTML = rows.length
+        ? rows.map(t => {
+            const isBundle = t.file.startsWith("combine.html?bundle=");
+            return `
+              <tr>
+                <td class="py-3 px-4 font-bold text-slate-900">${t.title}</td>
+                <td class="py-3 px-3 text-center"><span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-full ${BANK_BADGE[t.skill] || "bg-slate-100 text-slate-700"}">${t.skill}</span></td>
+                <td class="py-3 px-3 text-center text-xs font-semibold text-slate-600">${t.duration}</td>
+                <td class="py-3 px-4 font-mono text-xs text-slate-600">${t.file}</td>
+                <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+                  <a href="${t.file}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-blue-800 hover:underline">Buka</a>
+                  ${t.custom ? (isBundle
+                    ? `<button type="button" onclick="deleteCombineBundle('${encodeURIComponent(t.id)}')" class="text-xs font-bold text-red-600 hover:underline">Hapus Bundle</button>`
+                    : `<button type="button" onclick="unpublishHtmlTest('${encodeURIComponent(t.file)}', '${encodeURIComponent(t.title)}')" class="text-xs font-bold text-red-600 hover:underline">Unpublish</button>`) : ""}
+                </td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="5" class="py-6 text-center text-slate-400">Tidak ada soal yang cocok.</td></tr>`;
     }
 
     function computeNextSkillFilename(skill, existingFiles = []) {
@@ -1182,30 +1283,22 @@ ${guardMarker}
 
     async function syncSuggestedFilename() {
       const skill = document.getElementById("testSkill").value;
-      const input = document.getElementById("testFilename");
-      let remoteFiles = readJSON(KEYS.MANIFEST_CACHE, []).map(x => x.file);
-      const gh = getGhConfigOrWarn();
-      if (gh) {
-        try {
-          const items = await fetchRepoManifest(gh);
-          writeJSON(KEYS.MANIFEST_CACHE, items);
-          remoteFiles = items.map(x => x.file);
-        } catch {}
-      }
+      const input = getActiveFilenameInput();
+      if (!input) return;
+      const remoteFiles = readJSON(KEYS.MANIFEST_CACHE, []).map(x => x.file);
       input.value = computeNextSkillFilename(skill, remoteFiles);
     }
 
     function handleHtmlUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      if (!document.getElementById("testTitle").value) {
-        document.getElementById("testTitle").value = file.name.replace(/\.html?$/i, "");
-      }
+      if (!document.getElementById("testTitle").value) document.getElementById("testTitle").value = file.name.replace(/\.html?$/i, "");
       const reader = new FileReader();
       reader.onload = () => {
         document.getElementById("testHtmlCode").value = reader.result;
         updateHtmlPreview();
-        if (!document.getElementById("testFilename").value.trim()) syncSuggestedFilename();
+        const inp = getActiveFilenameInput();
+        if (inp && !inp.value.trim()) syncSuggestedFilename();
       };
       reader.readAsText(file);
     }
@@ -1218,14 +1311,13 @@ ${guardMarker}
 
     function updateHtmlPreview() {
       const box = document.getElementById("previewBox");
-      if (!box.classList.contains("hidden")) {
-        document.getElementById("htmlPreviewFrame").srcdoc = document.getElementById("testHtmlCode").value;
-      }
+      if (!box.classList.contains("hidden")) document.getElementById("htmlPreviewFrame").srcdoc = document.getElementById("testHtmlCode").value;
     }
 
     async function pushHtmlTestToGitHub() {
       const title = document.getElementById("testTitle").value.trim();
       const skill = document.getElementById("testSkill").value;
+      const duration = document.getElementById("combineDurationInput").value.trim() || "CBT Custom";
       const htmlCode = getPreparedHtmlCode();
       const statusEl = document.getElementById("htmlGhStatus");
       const btn = document.getElementById("pushHtmlGhBtn");
@@ -1236,7 +1328,6 @@ ${guardMarker}
         statusEl.classList.remove("hidden");
         return;
       }
-
       const gh = getGhConfigOrWarn();
       if (!gh) {
         statusEl.textContent = "Isi Username GitHub, Nama Repository, dan Token di tab Siswa & GitHub.";
@@ -1245,19 +1336,15 @@ ${guardMarker}
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = "Mengupload...";
-      statusEl.classList.remove("hidden");
-
+      btn.disabled = true; btn.textContent = "Mengupload..."; statusEl.classList.remove("hidden");
       try {
         const manifestItems = await fetchRepoManifest(gh);
-        let filePath = document.getElementById("testFilename").value.trim();
-        filePath = filePath ? normalizeTestFilePath(filePath) : computeNextSkillFilename(skill, manifestItems.map(x => x.file));
-        document.getElementById("testFilename").value = filePath;
+        const inp = getActiveFilenameInput();
+        const filePath = inp && inp.value.trim() ? normalizeTestFilePath(inp.value.trim()) : computeNextSkillFilename(skill, manifestItems.map(x => x.file));
+        if (inp) inp.value = filePath;
 
         await ghPutFile(gh, filePath, utf8ToBase64(htmlCode), `Add ${filePath} via Admin CBT`);
-
-        const entry = { id: "html-" + Date.now(), title, skill, duration: "CBT Custom", file: filePath, custom: true, updatedAt: new Date().toISOString() };
+        const entry = { id: "html-" + Date.now(), title, skill, combineType: skill === "combine" ? "template" : "", duration, file: filePath, custom: true, updatedAt: new Date().toISOString() };
         const updatedManifest = manifestItems.filter(x => normalizeTestFilePath(x.file) !== filePath);
         updatedManifest.push(entry);
         await ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(updatedManifest, null, 2)), `Update ${MANIFEST_PATH} with ${filePath}`);
@@ -1267,83 +1354,53 @@ ${guardMarker}
         localList.push({ ...entry, htmlCode });
         writeJSON(KEYS.CUSTOM_TESTS, localList);
 
-        renderAdminCustomTests();
-        renderQuestionBankTable();
-        populateCombinePickers();
-        refreshKPIs();
+        refreshAllAdmin();
         statusEl.textContent = `Berhasil! Terupload ke ${filePath} dan ${MANIFEST_PATH} diperbarui.`;
         statusEl.className = "text-xs font-semibold text-emerald-700";
-        document.getElementById("testFilename").value = computeNextSkillFilename(skill, updatedManifest.map(x => x.file));
       } catch (err) {
         statusEl.textContent = `Gagal upload: ${err.message}`;
         statusEl.className = "text-xs font-semibold text-red-600";
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Upload & Push ke tests/ (GitHub)";
+        btn.disabled = false; btn.textContent = "Upload & Push ke tests/ (GitHub)";
       }
     }
 
     async function unpublishHtmlTest(encodedPath, encodedTitle = "") {
       const filePath = normalizeTestFilePath(decodeURIComponent(encodedPath));
       const title = decodeURIComponent(encodedTitle || "") || filePath;
-      const statusEl = document.getElementById("htmlGhStatus");
       const gh = getGhConfigOrWarn();
-
-      const isBundleUrl = filePath.startsWith("combine.html?bundle=");
-      const confirmMsg = gh
-        ? `Hapus/unpublish "${title}" (${filePath}) dari manifest & cache lokal${isBundleUrl ? "" : " serta repository GitHub"}?`
-        : `Token GitHub belum diisi. Hapus "${title}" (${filePath}) dari manifest cache & lokal saja?`;
-      if (!confirm(confirmMsg)) return;
-
-      statusEl.classList.remove("hidden");
-      statusEl.textContent = `Menghapus ${filePath}...`;
-      statusEl.className = "text-xs font-semibold text-blue-800";
-
-      try {
-        let deletedFromRepo = false;
-        if (gh) {
-          if (!isBundleUrl) deletedFromRepo = await ghDeleteFile(gh, filePath, `Remove ${filePath} via Admin CBT`);
-          const remoteManifest = await fetchRepoManifest(gh);
-          const nextManifest = remoteManifest.filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase());
-          await ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(nextManifest, null, 2)), `Remove ${filePath} from ${MANIFEST_PATH}`);
-          writeJSON(KEYS.MANIFEST_CACHE, nextManifest);
-        } else {
-          writeJSON(KEYS.MANIFEST_CACHE, readJSON(KEYS.MANIFEST_CACHE, []).filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase()));
-        }
-
-        writeJSON(KEYS.CUSTOM_TESTS, readJSON(KEYS.CUSTOM_TESTS, []).filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase()));
-        writeJSON(KEYS.COMBINE_BUNDLES, readJSON(KEYS.COMBINE_BUNDLES, []).filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase()));
-
-        renderAdminCustomTests();
-        renderQuestionBankTable();
-        populateCombinePickers();
-        refreshKPIs();
-        statusEl.textContent = `Berhasil dihapus: ${filePath}${deletedFromRepo ? " (terhapus dari GitHub)" : ""}.`;
-        statusEl.className = "text-xs font-semibold text-emerald-700";
-      } catch (err) {
-        statusEl.textContent = `Gagal unpublish: ${err.message}`;
-        statusEl.className = "text-xs font-semibold text-red-600";
+      if (!confirm(gh ? `Hapus/unpublish "${title}" (${filePath}) dari manifest & GitHub?` : `Hapus "${title}" (${filePath}) dari lokal?`)) return;
+      if (gh) {
+        await ghDeleteFile(gh, filePath, `Remove ${filePath}`).catch(() => {});
+        const remote = await fetchRepoManifest(gh).catch(() => readJSON(KEYS.MANIFEST_CACHE, []));
+        const next = remote.filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase());
+        await ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(next, null, 2)), `Remove ${filePath}`).catch(() => {});
+        writeJSON(KEYS.MANIFEST_CACHE, next);
+      } else {
+        writeJSON(KEYS.MANIFEST_CACHE, readJSON(KEYS.MANIFEST_CACHE, []).filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase()));
       }
+      writeJSON(KEYS.CUSTOM_TESTS, readJSON(KEYS.CUSTOM_TESTS, []).filter(x => normalizeTestFilePath(x.file).toLowerCase() !== filePath.toLowerCase()));
+      refreshAllAdmin();
     }
 
     function saveHtmlTest() {
       const title = document.getElementById("testTitle").value.trim();
       const skill = document.getElementById("testSkill").value;
-      const filePath = normalizeTestFilePath(document.getElementById("testFilename").value || skill);
+      const duration = document.getElementById("combineDurationInput").value.trim() || "CBT Custom";
+      const inp = getActiveFilenameInput();
+      const filePath = normalizeTestFilePath((inp && inp.value) || skill);
       const htmlCode = getPreparedHtmlCode();
       if (!title || !htmlCode.trim()) return alert("Lengkapi judul dan kode HTML.");
       const list = readJSON(KEYS.CUSTOM_TESTS, []).filter(x => normalizeTestFilePath(x.file) !== filePath);
-      list.push({ id: "html-" + Date.now(), title, skill, duration: "CBT Custom", file: filePath, htmlCode, custom: true });
+      list.push({ id: "html-" + Date.now(), title, skill, duration, file: filePath, htmlCode, custom: true });
       writeJSON(KEYS.CUSTOM_TESTS, list);
-      renderAdminCustomTests();
-      renderQuestionBankTable();
-      populateCombinePickers();
-      refreshKPIs();
+      refreshAllAdmin();
       alert(`Tersimpan di cache lokal sebagai ${filePath}.`);
     }
 
     function downloadHtmlTest() {
-      const filePath = normalizeTestFilePath(document.getElementById("testFilename").value || "soal.html");
+      const inp = getActiveFilenameInput();
+      const filePath = normalizeTestFilePath((inp && inp.value) || "soal.html");
       const code = getPreparedHtmlCode();
       if (!code.trim()) return alert("Kode HTML kosong.");
       triggerDownload(filePath.split("/").pop(), code, "text/html;charset=utf-8;");
@@ -1354,22 +1411,19 @@ ${guardMarker}
     }
 
     function renderAdminCustomTests() {
-      const list = getCombinedPublishedTests();
+      const list = getCombinedPublishedTests().filter(t => !String(t.file || "").startsWith("combine.html?bundle="));
       document.getElementById("adminCustomTestsList").innerHTML = list.length
         ? list.map(t => {
             const safePath = normalizeTestFilePath(t.file);
-            const badge = t.inManifest
-              ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 ml-2">Published</span>`
-              : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700 ml-2">Lokal</span>`;
             return `
               <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
                 <div>
-                  <span class="font-bold text-slate-900">${t.title || safePath}</span>${badge}
+                  <span class="font-bold text-slate-900">${t.title || safePath}</span>
                   <span class="font-mono text-slate-500 ml-2">${safePath}</span>
                 </div>
                 <div class="flex items-center gap-3">
                   <a href="${safePath}" target="_blank" rel="noopener noreferrer" class="text-blue-800 font-semibold hover:underline">Buka</a>
-                  <button type="button" onclick="unpublishHtmlTest('${encodeURIComponent(safePath)}', '${encodeURIComponent(t.title || safePath)}')" class="text-red-600 font-bold hover:underline">Hapus / Unpublish</button>
+                  <button type="button" onclick="unpublishHtmlTest('${encodeURIComponent(safePath)}', '${encodeURIComponent(t.title || safePath)}')" class="text-red-600 font-bold hover:underline">Unpublish</button>
                 </div>
               </div>
             `;
@@ -1377,91 +1431,36 @@ ${guardMarker}
         : `<p class="text-slate-400">Belum ada soal HTML yang di-publish atau tersimpan.</p>`;
     }
 
-    // ==================== PENILAIAN SPEAKING KHUSUS GURU ====================
+    // ==================== SPEAKING, REKAP & LAPORAN ====================
     function openSpeakingEvalModal(prefillName = "") {
       const dl = document.getElementById("speakingStudentOptions");
-      const names = new Set([
-        ...studentsList.map(s => s.nama_siswa).filter(Boolean),
-        ...readJSON(KEYS.RECAP, []).map(r => r.nama).filter(Boolean)
-      ]);
+      const names = new Set([...studentsList.map(s => s.nama_siswa).filter(Boolean), ...readJSON(KEYS.RECAP, []).map(r => r.nama).filter(Boolean)]);
       dl.innerHTML = [...names].map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
-      const existing = readJSON(KEYS.RECAP, []).find(r => r.nama.toLowerCase() === prefillName.toLowerCase());
-      const base = existing && existing.speaking && existing.speaking !== "-" ? existing.speaking : "7.0";
       document.getElementById("spkStudentName").value = prefillName;
-      document.getElementById("spkFC").value = base;
-      document.getElementById("spkLR").value = base;
-      document.getElementById("spkGRA").value = base;
-      document.getElementById("spkPR").value = base;
-      document.getElementById("spkNote").value = "";
       previewSpeakingBand();
       document.getElementById("speakingEvalModal").classList.remove("hidden");
     }
-
     function closeSpeakingEvalModal() { document.getElementById("speakingEvalModal").classList.add("hidden"); }
-
     function computeSpeakingBand() {
-      const vals = ["spkFC", "spkLR", "spkGRA", "spkPR"].map(id => {
-        const v = parseFloat(document.getElementById(id).value);
-        return isNaN(v) ? 0 : Math.min(9, Math.max(0, v));
-      });
+      const vals = ["spkFC", "spkLR", "spkGRA", "spkPR"].map(id => Math.min(9, Math.max(0, parseFloat(document.getElementById(id).value) || 0)));
       return (Math.round((vals.reduce((a, b) => a + b, 0) / 4) * 2) / 2).toFixed(1);
     }
-
     function previewSpeakingBand() { document.getElementById("spkBandPreview").textContent = computeSpeakingBand(); }
-
     function saveSpeakingEvaluation(e) {
       e.preventDefault();
       const nama = document.getElementById("spkStudentName").value.trim();
-      if (!nama) return;
       const bandStr = computeSpeakingBand();
-      const note = document.getElementById("spkNote").value.trim();
       const now = new Date().toLocaleString("id-ID");
       const logs = readJSON(KEYS.LOGS, []);
-      const attempt = logs.filter(x => x.nama.toLowerCase() === nama.toLowerCase() && x.skill === "speaking").length + 1;
-      logs.unshift({
-        id: "att-" + Date.now(), nama, testId: "def-s", testTitle: "IELTS Speaking CBT — Test 3",
-        skill: "speaking", attempt, bandScore: bandStr, rawScore: "-", maxScore: "-",
-        evaluatedBy: "Guru / Examiner", note, submittedAt: now
-      });
+      logs.unshift({ id: "att-" + Date.now(), nama, testTitle: "IELTS Speaking CBT — Test 3", skill: "speaking", attempt: logs.filter(x => x.nama.toLowerCase() === nama.toLowerCase() && x.skill === "speaking").length + 1, bandScore: bandStr, submittedAt: now });
       writeJSON(KEYS.LOGS, logs);
       const recap = readJSON(KEYS.RECAP, []);
       const idx = recap.findIndex(r => r.nama.toLowerCase() === nama.toLowerCase());
       const cur = idx >= 0 ? { ...recap[idx] } : { nama, listening: "-", reading: "-", writing: "-", speaking: "-", overall: "-", attemptsCount: 0 };
-      cur.speaking = bandStr;
-      cur.overall = calcOverall(cur.listening, cur.reading, cur.writing, cur.speaking);
-      cur.attemptsCount = (parseInt(cur.attemptsCount, 10) || 0) + 1;
-      cur.updatedAt = now;
+      cur.speaking = bandStr; cur.overall = calcOverall(cur.listening, cur.reading, cur.writing, cur.speaking); cur.attemptsCount = (parseInt(cur.attemptsCount, 10) || 0) + 1; cur.updatedAt = now;
       if (idx >= 0) recap[idx] = cur; else recap.unshift(cur);
       writeJSON(KEYS.RECAP, recap);
-      closeSpeakingEvalModal();
-      refreshAllAdmin();
-    }
-
-    // ==================== REKAP & LAPORAN ====================
-    function refreshKPIs() {
-      const recap = readJSON(KEYS.RECAP, []);
-      const logs = readJSON(KEYS.LOGS, []);
-      const bank = getAllBankTests();
-      document.getElementById("kpiStudents").textContent = studentsList.length;
-      document.getElementById("kpiAttempts").textContent = logs.length;
-      document.getElementById("kpiTests").textContent = bank.length;
-      document.getElementById("kpiAvgBand").textContent = avgOfField(recap, "overall");
-      document.getElementById("overviewRecentLogs").innerHTML = logs.length
-        ? logs.slice(0, 5).map(l => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${l.nama} • ${l.testTitle} (#${l.attempt})</span><span class="font-extrabold text-blue-900">Band ${l.bandScore}</span></div>`).join("")
-        : `<p class="text-slate-400">Belum ada submit.</p>`;
-      const customOnly = bank.filter(t => t.custom);
-      document.getElementById("overviewCustomTests").innerHTML = customOnly.length
-        ? customOnly.slice(0, 5).map(t => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${t.title}</span><span class="font-mono text-[11px]">${t.file}</span></div>`).join("")
-        : `<p class="text-slate-400">Belum ada soal HTML di tests/ atau Combine kustom.</p>`;
-    }
-
-    function renderScoresTable() {
-      const q = (document.getElementById("scoreSearchInput")?.value || "").toLowerCase().trim();
-      const recap = readJSON(KEYS.RECAP, []).filter(r => !q || r.nama.toLowerCase().includes(q));
-      const tbody = document.getElementById("scoresTableBody");
-      tbody.innerHTML = recap.length
-        ? recap.map(r => `<tr><td class="py-3 px-4 font-bold text-slate-900">${r.nama}</td><td class="py-3 px-3 text-center">${r.listening || "-"}</td><td class="py-3 px-3 text-center">${r.reading || "-"}</td><td class="py-3 px-3 text-center">${r.writing || "-"}</td><td class="py-3 px-3 text-center">${r.speaking || "-"}</td><td class="py-3 px-3 text-center font-extrabold text-blue-900">${r.overall || "-"}</td><td class="py-3 px-3 text-center font-semibold">${r.attemptsCount || 1}x</td><td class="py-3 px-4 text-xs text-slate-500">${r.updatedAt || "-"}</td><td class="py-3 px-4 text-right whitespace-nowrap space-x-2"><button onclick='openSpeakingEvalModal(${JSON.stringify(r.nama)})' class="text-xs font-bold text-purple-700 hover:underline">Speaking</button><button onclick='openScoreModal(${JSON.stringify(r)})' class="text-xs font-bold text-blue-800 hover:underline">Edit</button><button onclick='deleteScoreRow(${JSON.stringify(r.nama)})' class="text-xs font-bold text-red-600 hover:underline">Hapus</button></td></tr>`).join("")
-        : `<tr><td colspan="9" class="py-7 text-center text-slate-400">Belum ada rekapan nilai.</td></tr>`;
+      closeSpeakingEvalModal(); refreshAllAdmin();
     }
 
     function openScoreModal(existing = null) {
@@ -1473,100 +1472,46 @@ ${guardMarker}
       document.getElementById("recapW").value = existing && existing.writing !== "-" ? existing.writing : "";
       document.getElementById("recapS").value = existing && existing.speaking !== "-" ? existing.speaking : "";
     }
-
     function closeScoreModal() { document.getElementById("scoreModal").classList.add("hidden"); }
-
     function saveScoreEntry(e) {
       e.preventDefault();
-      const orig = document.getElementById("editOriginalName").value.trim().toLowerCase();
       const nama = document.getElementById("recapName").value.trim();
-      const l = document.getElementById("recapL").value;
-      const r = document.getElementById("recapR").value;
-      const w = document.getElementById("recapW").value;
-      const s = document.getElementById("recapS").value;
-      const fmt = v => v === "" ? "-" : parseFloat(v).toFixed(1);
-      const recap = readJSON(KEYS.RECAP, []);
-      const prev = recap.find(x => x.nama.toLowerCase() === nama.toLowerCase() || (orig && x.nama.toLowerCase() === orig));
-      const filtered = recap.filter(x => x.nama.toLowerCase() !== nama.toLowerCase() && (!orig || x.nama.toLowerCase() !== orig));
-      filtered.unshift({ nama, listening: fmt(l), reading: fmt(r), writing: fmt(w), speaking: fmt(s), overall: calcOverall(l, r, w, s), attemptsCount: prev?.attemptsCount || 1, updatedAt: new Date().toLocaleString("id-ID") });
-      writeJSON(KEYS.RECAP, filtered);
-      closeScoreModal();
-      refreshAllAdmin();
+      const fmt = id => { const v = document.getElementById(id).value; return v === "" ? "-" : parseFloat(v).toFixed(1); };
+      const l = fmt("recapL"), r = fmt("recapR"), w = fmt("recapW"), s = fmt("recapS");
+      const recap = readJSON(KEYS.RECAP, []).filter(x => x.nama.toLowerCase() !== nama.toLowerCase());
+      recap.unshift({ nama, listening: l, reading: r, writing: w, speaking: s, overall: calcOverall(l, r, w, s), attemptsCount: 1, updatedAt: new Date().toLocaleString("id-ID") });
+      writeJSON(KEYS.RECAP, recap); closeScoreModal(); refreshAllAdmin();
     }
 
-    function deleteScoreRow(nama) {
-      if (!confirm(`Hapus rekap ${nama}?`)) return;
-      writeJSON(KEYS.RECAP, readJSON(KEYS.RECAP, []).filter(r => r.nama !== nama));
-      refreshAllAdmin();
+    function refreshKPIs() {
+      const recap = readJSON(KEYS.RECAP, []), logs = readJSON(KEYS.LOGS, []), bank = getAllBankTests();
+      document.getElementById("kpiStudents").textContent = studentsList.length;
+      document.getElementById("kpiAttempts").textContent = logs.length;
+      document.getElementById("kpiTests").textContent = bank.length;
+      document.getElementById("kpiAvgBand").textContent = avgOfField(recap, "overall");
+      document.getElementById("overviewRecentLogs").innerHTML = logs.length ? logs.slice(0, 5).map(l => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span>${l.nama} • ${l.testTitle}</span><span class="font-bold text-blue-900">Band ${l.bandScore}</span></div>`).join("") : `<p class="text-slate-400">Belum ada submit.</p>`;
+      const customOnly = bank.filter(t => t.custom);
+      document.getElementById("overviewCustomTests").innerHTML = customOnly.length ? customOnly.slice(0, 5).map(t => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span>${t.title}</span><span class="font-mono text-[11px]">${t.file}</span></div>`).join("") : `<p class="text-slate-400">Belum ada soal kustom.</p>`;
     }
 
-    function clearAllRecaps() {
-      if (!confirm("Reset semua rekapan nilai & log laporan?")) return;
-      writeJSON(KEYS.RECAP, []);
-      writeJSON(KEYS.LOGS, []);
-      refreshAllAdmin();
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
     }
-
-    function renderReportsPanel() {
-      const recap = readJSON(KEYS.RECAP, []);
-      document.getElementById("repAvgL").textContent = avgOfField(recap, "listening");
-      document.getElementById("repAvgR").textContent = avgOfField(recap, "reading");
-      document.getElementById("repAvgW").textContent = avgOfField(recap, "writing");
-      document.getElementById("repAvgS").textContent = avgOfField(recap, "speaking");
-      const q = (document.getElementById("reportSearchInput")?.value || "").toLowerCase().trim();
-      const sk = document.getElementById("reportSkillFilter")?.value || "all";
-      const logs = readJSON(KEYS.LOGS, []).filter(l => (sk === "all" || l.skill === sk) && (!q || l.nama.toLowerCase().includes(q) || l.testTitle.toLowerCase().includes(q)));
-      document.getElementById("reportsTableBody").innerHTML = logs.length
-        ? logs.map(l => `<tr><td class="py-3 px-4 font-bold">${l.nama}</td><td class="py-3 px-4">${l.testTitle}</td><td class="py-3 px-3 text-center uppercase text-xs font-bold">${l.skill}</td><td class="py-3 px-3 text-center font-semibold">#${l.attempt}</td><td class="py-3 px-3 text-center font-extrabold text-blue-900">${l.bandScore}</td><td class="py-3 px-4 text-xs text-slate-500">${l.submittedAt}</td></tr>`).join("")
-        : `<tr><td colspan="6" class="py-7 text-center text-slate-400">Belum ada laporan hasil.</td></tr>`;
-    }
-
     function exportRecapCSV() {
       const recap = readJSON(KEYS.RECAP, []);
-      if (!recap.length) return alert("Belum ada data.");
-      const lines = [["Nama", "Listening", "Reading", "Writing", "Speaking", "Overall", "Percobaan", "Update"].join(","),
-        ...recap.map(r => [r.nama, r.listening, r.reading, r.writing, r.speaking, r.overall, r.attemptsCount || 1, `"${r.updatedAt || ""}"`].join(","))];
-      triggerDownload("rekapan-nilai-ielts.csv", lines.join("\n"), "text/csv;charset=utf-8;");
+      triggerDownload("rekapan-nilai-ielts.csv", [["Nama","L","R","W","S","Overall"].join(","), ...recap.map(r => [r.nama,r.listening,r.reading,r.writing,r.speaking,r.overall].join(","))].join("\n"), "text/csv;charset=utf-8;");
     }
-
     function exportReportCSV() {
       const logs = readJSON(KEYS.LOGS, []);
-      if (!logs.length) return alert("Belum ada laporan.");
-      const lines = [["Nama", "Paket Tes", "Skill", "Attempt", "Band", "Waktu Submit"].join(","),
-        ...logs.map(l => [l.nama, `"${l.testTitle}"`, l.skill, l.attempt, l.bandScore, `"${l.submittedAt}"`].join(","))];
-      triggerDownload("laporan-hasil-ielts.csv", lines.join("\n"), "text/csv;charset=utf-8;");
+      triggerDownload("laporan-hasil-ielts.csv", [["Nama","Paket","Skill","Attempt","Band","Waktu"].join(","), ...logs.map(l => [l.nama,`"${l.testTitle}"`,l.skill,l.attempt,l.bandScore,`"${l.submittedAt}"`].join(","))].join("\n"), "text/csv;charset=utf-8;");
     }
-
     function exportRecapXLSX() {
-      const recap = readJSON(KEYS.RECAP, []);
-      if (!recap.length) return alert("Belum ada data.");
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(recap), "Rekapan_Nilai");
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(readJSON(KEYS.LOGS, [])), "Laporan_Hasil");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(readJSON(KEYS.RECAP, [])), "Rekapan_Nilai");
       XLSX.writeFile(wb, "laporan-ielts-cbt.xlsx");
     }
-
-    function importRecapCSV(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const rows = reader.result.split(/\r?\n/).filter(Boolean);
-        if (rows.length < 2) return;
-        const recap = readJSON(KEYS.RECAP, []);
-        for (let i = 1; i < rows.length; i++) {
-          const c = rows[i].split(",").map(x => x.replace(/^"|"$/g, "").trim());
-          if (!c[0]) continue;
-          const entry = { nama: c[0], listening: c[1] || "-", reading: c[2] || "-", writing: c[3] || "-", speaking: c[4] || "-", overall: c[5] || calcOverall(c[1], c[2], c[3], c[4]), attemptsCount: parseInt(c[6], 10) || 1, updatedAt: c[7] || new Date().toLocaleString("id-ID") };
-          const idx = recap.findIndex(x => x.nama.toLowerCase() === entry.nama.toLowerCase());
-          if (idx >= 0) recap[idx] = entry; else recap.unshift(entry);
-        }
-        writeJSON(KEYS.RECAP, recap);
-        refreshAllAdmin();
-      };
-      reader.readAsText(file);
-    }
-
     function saveCustomPasscode(e) {
       e.preventDefault();
       try { localStorage.setItem(KEYS.PASSCODE, document.getElementById("newPasscodeInput").value.trim()); } catch {}
@@ -1574,58 +1519,36 @@ ${guardMarker}
       alert("Passcode admin diperbarui.");
     }
 
-    function triggerDownload(filename, content, mime) {
-      const blob = new Blob([content], { type: mime });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = filename; a.click();
-      URL.revokeObjectURL(url);
-    }
-
     function refreshAllAdmin() {
       refreshKPIs();
       renderStudentsTable();
+      renderCombineBundlesList();
       renderAdminCustomTests();
       renderQuestionBankTable();
-      renderScoresTable();
-      renderReportsPanel();
+      const recap = readJSON(KEYS.RECAP, []);
+      document.getElementById("scoresTableBody").innerHTML = recap.length
+        ? recap.map(r => `<tr><td class="py-3 px-4 font-bold">${r.nama}</td><td class="py-3 px-3 text-center">${r.listening}</td><td class="py-3 px-3 text-center">${r.reading}</td><td class="py-3 px-3 text-center">${r.writing}</td><td class="py-3 px-3 text-center">${r.speaking}</td><td class="py-3 px-3 text-center font-extrabold text-blue-900">${r.overall}</td><td class="py-3 px-3 text-center">${r.attemptsCount||1}x</td><td class="py-3 px-4 text-xs">${r.updatedAt||"-"}</td><td class="py-3 px-4 text-right"><button onclick='openScoreModal(${JSON.stringify(r)})' class="text-xs font-bold text-blue-800 hover:underline">Edit</button></td></tr>`).join("")
+        : `<tr><td colspan="9" class="py-6 text-center text-slate-400">Belum ada rekapan nilai.</td></tr>`;
+      const logs = readJSON(KEYS.LOGS, []);
+      document.getElementById("reportsTableBody").innerHTML = logs.length
+        ? logs.map(l => `<tr><td class="py-3 px-4 font-bold">${l.nama}</td><td class="py-3 px-4">${l.testTitle}</td><td class="py-3 px-3 text-center uppercase text-xs font-bold">${l.skill}</td><td class="py-3 px-3 text-center">#${l.attempt}</td><td class="py-3 px-3 text-center font-extrabold text-blue-900">${l.bandScore}</td><td class="py-3 px-4 text-xs">${l.submittedAt}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada laporan.</td></tr>`;
     }
 
     async function initAdmin() {
+      loadGhConfig();
       const cached = readJSON(KEYS.EXCEL_CACHE, []);
       loadedSheetName = (() => { try { return localStorage.getItem(KEYS.EXCEL_SHEET) || "Sheet1"; } catch { return "Sheet1"; } })();
-      if (cached.length) {
-        studentsList = cached;
-        saveStudentsCache("Cache Lokal");
-      } else {
-        await loadExcelFromRepo();
-      }
+      if (cached.length) { studentsList = cached; saveStudentsCache("Cache Lokal"); } else { await loadExcelFromRepo(); }
       const gh = getGhConfigOrWarn();
       if (gh) {
-        try {
-          const items = await fetchRepoManifest(gh);
-          writeJSON(KEYS.MANIFEST_CACHE, items);
-        } catch {}
+        try { writeJSON(KEYS.MANIFEST_CACHE, await fetchRepoManifest(gh)); } catch {}
       } else {
-        try {
-          const res = await fetch(`${MANIFEST_PATH}?v=` + Date.now(), { cache: "no-store" });
-          if (res.ok) {
-            const data = await res.json();
-            if (Array.isArray(data)) writeJSON(KEYS.MANIFEST_CACHE, data);
-          }
-        } catch {}
+        try { const res = await fetch(`${MANIFEST_PATH}?v=` + Date.now(), { cache: "no-store" }); if (res.ok) writeJSON(KEYS.MANIFEST_CACHE, await res.json()); } catch {}
       }
-      await syncSuggestedFilename();
-      toggleCombineMode();
+      handleTestSkillChange();
       refreshAllAdmin();
     }
-
-    window.addEventListener("storage", e => {
-      if ([KEYS.CUSTOM_TESTS, KEYS.COMBINE_BUNDLES, KEYS.RECAP, KEYS.LOGS, KEYS.EXCEL_CACHE, KEYS.MANIFEST_CACHE].includes(e.key)) {
-        if (e.key === KEYS.EXCEL_CACHE) studentsList = readJSON(KEYS.EXCEL_CACHE, []);
-        refreshAllAdmin();
-      }
-    });
 
     window.addEventListener("DOMContentLoaded", function () {
       const form = document.getElementById("gateForm");
