@@ -40,7 +40,7 @@
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password Siswa</label>
           <input type="password" id="studentPassInput" required autocomplete="off" placeholder="Contoh: RINA2026" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-blue-900" />
         </div>
-        <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5"></div>
+        <div id="loginError" class="hidden text-xs font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 space-y-1"></div>
         <button type="submit" id="loginSubmitBtn" class="w-full bg-blue-900 hover:bg-blue-950 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl transition">
           Masuk ke Daftar Soal
         </button>
@@ -61,7 +61,19 @@
     const KEYS = {
       EXCEL_CACHE: "ielts_students_excel_cache"
     };
+
     let studentsPool = [];
+    let readDiag = {
+      source: "belum dimuat",
+      sheets: [],
+      activeSheet: "-",
+      count: 0,
+      lastError: ""
+    };
+
+    function normalizePass(v) {
+      return String(v ?? "").replace(/\u00a0/g, " ").trim();
+    }
 
     function normalizeRow(r) {
       const map = {};
@@ -70,7 +82,7 @@
       });
 
       const rawPass = map.password ?? map.pass ?? map.kode ?? "";
-      const password = typeof rawPass === "number" ? String(rawPass).trim() : String(rawPass).trim();
+      const password = typeof rawPass === "number" ? normalizePass(rawPass) : normalizePass(rawPass);
 
       return {
         password,
@@ -91,11 +103,22 @@
     }
 
     function pickBestSheet(wb) {
-      for (const name of wb.SheetNames || []) {
-        const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" }).map(normalizeRow);
-        if (rows.some((r) => r.password || r.nama_siswa)) return rows;
+      const sheets = Array.isArray(wb.SheetNames) ? wb.SheetNames : [];
+      for (const name of sheets) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { defval: "" })
+          .map(normalizeRow)
+          .filter((r) => r.password || r.nama_siswa);
+        if (rows.length) {
+          return { rows, activeSheet: name, sheets };
+        }
       }
-      return [];
+      return { rows: [], activeSheet: sheets[0] || "-", sheets };
+    }
+
+    function formatDiagLine() {
+      const sheetList = readDiag.sheets.length ? readDiag.sheets.join(", ") : "-";
+      const errPart = readDiag.lastError ? ` • error: ${readDiag.lastError}` : "";
+      return `Sumber: ${readDiag.source} • Akun terbaca: ${readDiag.count} • Sheet aktif: ${readDiag.activeSheet} (semua sheet: ${sheetList})${errPart}`;
     }
 
     async function loadStudentsSource(forceRepo = true) {
@@ -104,6 +127,13 @@
 
       if (cached.length) {
         studentsPool = cached;
+        readDiag = {
+          source: "cache lokal",
+          sheets: ["localStorage"],
+          activeSheet: "localStorage",
+          count: cached.length,
+          lastError: ""
+        };
         if (statusEl) statusEl.textContent = `${cached.length} akun (cache lokal, sinkron...)`;
       }
 
@@ -117,18 +147,28 @@
 
         const buf = await res.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
-        const rows = pickBestSheet(wb).filter((r) => r.password || r.nama_siswa);
+        const picked = pickBestSheet(wb);
 
-        if (rows.length) {
-          studentsPool = rows;
-          try { localStorage.setItem(KEYS.EXCEL_CACHE, JSON.stringify(rows)); } catch {}
-          if (statusEl) statusEl.textContent = `${rows.length} akun (passwords.xlsx terbaru)`;
+        readDiag = {
+          source: "passwords.xlsx",
+          sheets: picked.sheets,
+          activeSheet: picked.activeSheet,
+          count: picked.rows.length,
+          lastError: ""
+        };
+
+        if (picked.rows.length) {
+          studentsPool = picked.rows;
+          try { localStorage.setItem(KEYS.EXCEL_CACHE, JSON.stringify(picked.rows)); } catch {}
+          if (statusEl) statusEl.textContent = `${picked.rows.length} akun • sheet: ${picked.activeSheet}`;
         } else if (!studentsPool.length && statusEl) {
-          statusEl.textContent = "passwords.xlsx kosong atau format kolom tidak sesuai";
+          statusEl.textContent = `0 akun • sheet: ${picked.activeSheet}`;
         }
-      } catch {
-        if (!studentsPool.length && statusEl) {
-          statusEl.textContent = "Gagal memuat passwords.xlsx (cek path/deploy)";
+      } catch (err) {
+        readDiag.lastError = err?.message || "fetch gagal";
+        if (!studentsPool.length) {
+          readDiag.source = "gagal fetch";
+          if (statusEl) statusEl.textContent = `Gagal memuat passwords.xlsx (${readDiag.lastError})`;
         } else if (statusEl && forceRepo) {
           statusEl.textContent = `${studentsPool.length} akun (fallback cache lokal)`;
         }
@@ -141,30 +181,40 @@
       return raw.split(/[,|\s]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
     }
 
+    function showLoginDiagError(message) {
+      const errEl = document.getElementById("loginError");
+      errEl.innerHTML = `
+        <div>${message}</div>
+        <div class="font-mono text-[11px] text-red-900/90 break-words">${formatDiagLine()}</div>
+      `;
+      errEl.classList.remove("hidden");
+    }
+
     document.getElementById("studentLoginForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const errEl = document.getElementById("loginError");
       const btn = document.getElementById("loginSubmitBtn");
-      const pass = document.getElementById("studentPassInput").value.trim();
+      const pass = normalizePass(document.getElementById("studentPassInput").value);
 
       errEl.classList.add("hidden");
       btn.disabled = true;
       btn.textContent = "Memeriksa...";
 
       try {
-        // Selalu tarik ulang passwords.xlsx saat login agar siswa baru di GitHub terbaca
         await loadStudentsSource(true);
 
-        const found = studentsPool.find((s) => String(s.password || "").trim() === pass);
+        const inputLower = pass.toLowerCase();
+        const found = studentsPool.find(
+          (s) => normalizePass(s.password).toLowerCase() === inputLower
+        );
+
         if (!found) {
-          errEl.textContent = "Password tidak ditemukan di passwords.xlsx terbaru.";
-          errEl.classList.remove("hidden");
+          showLoginDiagError("Password tidak ditemukan di passwords.xlsx terbaru.");
           return;
         }
 
         if (String(found.status || "Aktif").toLowerCase() !== "aktif") {
-          errEl.textContent = "Akun sedang nonaktif. Hubungi pengajar.";
-          errEl.classList.remove("hidden");
+          showLoginDiagError("Akun sedang nonaktif. Hubungi pengajar.");
           return;
         }
 
