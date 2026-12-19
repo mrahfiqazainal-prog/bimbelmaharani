@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Combine Mock Test</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
+  <header class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 border-b border-slate-800">
+    <div class="flex items-center gap-3">
+      <a href="index.html" data-action="dashboard" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+        &larr; Dashboard
+      </a>
+      <div>
+        <h1 id="cmbTitle" class="font-extrabold text-sm leading-tight">IELTS Full Mock Test (Combine)</h1>
+        <p id="cmbModeBadge" class="text-[11px] text-indigo-300 font-semibold">Tipe 1: Template</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5" id="cmbTabs">
+      <button type="button" id="tab-cmb-listening" data-skill="listening" onclick="loadSec('listening')"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold transition">
+        <span>1. Listening</span>
+        <span id="badge-listening" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono text-sky-100">Belum</span>
+      </button>
+
+      <button type="button" id="tab-cmb-reading" data-skill="reading" onclick="loadSec('reading')"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold transition">
+        <span>2. Reading</span>
+        <span id="badge-reading" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono text-emerald-100">Belum</span>
+      </button>
+
+      <button type="button" id="tab-cmb-writing" data-skill="writing" onclick="loadSec('writing')"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold transition">
+        <span>3. Writing</span>
+        <span id="badge-writing" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono text-amber-50">Belum</span>
+      </button>
+
+      <button type="button" id="tab-cmb-speaking" data-skill="speaking" onclick="loadSec('speaking')"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-xs font-bold transition">
+        <span>4. Speaking</span>
+        <span id="badge-speaking" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono text-purple-100">Menunggu Guru</span>
+      </button>
+    </div>
+  </header>
+
+  <iframe id="cmbFrame" class="flex-1 w-full bg-white border-0 min-h-[calc(100vh-64px)]" src="listening.html"></iframe>
+
+  <script>
+    const KEYS = {
+      MANIFEST_CACHE: "ielts_manifest_cache",
+      COMBINE_BUNDLES: "ielts_combine_bundles",
+      RECAP: "ielts_score_recap",
+      LOGS: "ielts_attempt_logs",
+      COMBINE_PROGRESS: "ielts_combine_progress"
+    };
+    const COMBINE_SKILLS = ["listening", "reading", "writing", "speaking"];
+
+    function readJSON(key, fallback = []) {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch { return fallback; }
+    }
+    function writeJSON(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    const params = new URLSearchParams(location.search);
+    const bundleId = params.get("bundle") || "default-combine";
+    const manifest = readJSON(KEYS.MANIFEST_CACHE, []);
+    const localBundles = readJSON(KEYS.COMBINE_BUNDLES, []);
+    const pkg = [...localBundles, ...manifest].find(x => x.id === bundleId);
+
+    const sections = (pkg && pkg.sections) || {
+      listening: "listening.html",
+      reading: "reading.html",
+      writing: "writing.html",
+      speaking: "speaking.html"
+    };
+
+    if (pkg) {
+      document.getElementById("cmbTitle").textContent = pkg.title || "IELTS Full Mock Test (Combine)";
+      document.getElementById("cmbModeBadge").textContent =
+        pkg.combineType === "bundle" ? "Tipe 2: Gabungan Soal Pilihan" : "Tipe 1: Template";
+    }
+
+    let activeCombineSkill = "listening";
+
+    function getCombineProgressKey() {
+      const nama = (sessionStorage.getItem("ielts_student_name") || "Siswa IELTS").trim().toLowerCase();
+      return `${nama}::${bundleId}`;
+    }
+
+    function getTeacherSpeakingBand() {
+      const nama = (sessionStorage.getItem("ielts_student_name") || "Siswa IELTS").trim().toLowerCase();
+      const recap = readJSON(KEYS.RECAP, []);
+      const row = recap.find(r => String(r.nama || "").toLowerCase() === nama);
+      return row && row.speaking && row.speaking !== "-" ? String(row.speaking) : null;
+    }
+
+    function roundToHalfBand(avg) {
+      return (Math.round(avg * 2) / 2).toFixed(1);
+    }
+
+    function calcOverallBand(recapRow) {
+      const vals = COMBINE_SKILLS
+        .map(k => parseFloat(recapRow[k]))
+        .filter(n => !isNaN(n) && n >= 0 && n <= 9);
+      if (!vals.length) return "-";
+      return roundToHalfBand(vals.reduce((a, b) => a + b, 0) / vals.length);
+    }
+
+    function renderCombineProgressBadges() {
+      const progressMap = readJSON(KEYS.COMBINE_PROGRESS, {});
+      const bundleProgress = progressMap[getCombineProgressKey()] || {};
+      const teacherSpeaking = getTeacherSpeakingBand();
+
+      COMBINE_SKILLS.forEach(skill => {
+        const tabEl = document.getElementById(`tab-cmb-${skill}`);
+        const badgeEl = document.getElementById(`badge-${skill}`);
+        if (!tabEl || !badgeEl) return;
+
+        const isActive = activeCombineSkill === skill;
+        tabEl.classList.toggle("ring-2", isActive);
+        tabEl.classList.toggle("ring-amber-300", isActive);
+        tabEl.classList.toggle("ring-offset-2", isActive);
+        tabEl.classList.toggle("ring-offset-slate-900", isActive);
+
+        const entry = bundleProgress[skill];
+        const band = entry?.bandScore || (skill === "speaking" ? teacherSpeaking : null);
+
+        if (band) {
+          badgeEl.textContent = skill === "speaking" && !entry?.bandScore ? `Guru ${band}` : `Band ${band}`;
+          badgeEl.className = "px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-extrabold font-mono";
+          badgeEl.title = entry?.submittedAt ? `Selesai: ${entry.submittedAt}` : "Nilai tersedia";
+        } else if (skill === "speaking") {
+          badgeEl.textContent = "Menunggu Guru";
+          badgeEl.className = "px-1.5 py-0.5 rounded bg-white/15 text-purple-100 text-[10px] font-semibold font-mono";
+          badgeEl.title = "Speaking dinilai oleh guru di Admin Dashboard";
+        } else {
+          badgeEl.textContent = "Belum";
+          badgeEl.className = "px-1.5 py-0.5 rounded bg-black/25 text-white/80 text-[10px] font-mono";
+          badgeEl.title = "Belum dikerjakan";
+        }
+      });
+    }
+
+    function recordSkillScoreFromCombine(data) {
+      const nama = (sessionStorage.getItem("ielts_student_name") || "Siswa IELTS").trim();
+      const skill = String(data.skill || "").toLowerCase();
+      if (!["listening", "reading", "writing"].includes(skill)) return;
+
+      const parsedBand = parseFloat(data.bandScore);
+      if (isNaN(parsedBand) || parsedBand < 0 || parsedBand > 9) return;
+      const bandStr = parsedBand.toFixed(1);
+
+      const bundleTitle = document.getElementById("cmbTitle")?.textContent?.trim() || "IELTS Combine";
+      const submittedAt = data.submittedAt || new Date().toLocaleString("id-ID");
+
+      const logs = readJSON(KEYS.LOGS, []);
+      const attempt = logs.filter(l => l.nama.toLowerCase() === nama.toLowerCase() && l.skill === skill).length + 1;
+      logs.unshift({
+        id: "att-" + Date.now() + "-" + skill,
+        nama,
+        testId: data.testId || bundleId,
+        testTitle: `${bundleTitle} — ${data.testTitle || skill.toUpperCase()}`,
+        skill,
+        sourceBundle: bundleId,
+        attempt,
+        bandScore: bandStr,
+        rawScore: data.rawScore ?? "-",
+        maxScore: data.maxScore ?? "-",
+        submittedAt
+      });
+      writeJSON(KEYS.LOGS, logs);
+
+      const recap = readJSON(KEYS.RECAP, []);
+      const idx = recap.findIndex(r => r.nama.toLowerCase() === nama.toLowerCase());
+      const current = idx >= 0
+        ? { ...recap[idx] }
+        : { nama, listening: "-", reading: "-", writing: "-", speaking: "-", overall: "-", attemptsCount: 0 };
+
+      current[skill] = bandStr;
+      current.overall = calcOverallBand(current);
+      current.attemptsCount = (parseInt(current.attemptsCount, 10) || 0) + 1;
+      current.updatedAt = submittedAt;
+
+      if (idx >= 0) recap[idx] = current;
+      else recap.unshift(current);
+      writeJSON(KEYS.RECAP, recap);
+
+      const progressMap = readJSON(KEYS.COMBINE_PROGRESS, {});
+      const key = getCombineProgressKey();
+      progressMap[key] = { ...(progressMap[key] || {}), [skill]: { bandScore: bandStr, submittedAt } };
+      writeJSON(KEYS.COMBINE_PROGRESS, progressMap);
+
+      renderCombineProgressBadges();
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.origin !== window.location.origin) return;
+      const payload = event.data;
+      if (!payload || payload.type !== "IELTS_CBT_SCORE") return;
+      recordSkillScoreFromCombine(payload);
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === KEYS.COMBINE_PROGRESS || e.key === KEYS.RECAP) {
+        renderCombineProgressBadges();
+      }
+    });
+
+    function loadSec(skill) {
+      activeCombineSkill = skill;
+      document.getElementById("cmbFrame").src = sections[skill] || `${skill}.html`;
+      renderCombineProgressBadges();
+    }
+
+    loadSec("listening");
+  </script>
+</body>
+</html>

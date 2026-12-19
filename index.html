@@ -120,6 +120,7 @@
           <button onclick="setSkillFilter('reading')" id="pill-reading" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 transition">Reading</button>
           <button onclick="setSkillFilter('writing')" id="pill-writing" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 transition">Writing</button>
           <button onclick="setSkillFilter('speaking')" id="pill-speaking" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 transition">Speaking</button>
+          <button onclick="setSkillFilter('combine')" id="pill-combine" class="text-xs font-bold px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 transition">Combine</button>
         </div>
       </div>
 
@@ -151,6 +152,7 @@
     const KEYS = {
       CUSTOM_TESTS: "ielts_custom_html_tests",
       MANIFEST_CACHE: "ielts_manifest_cache",
+      COMBINE_BUNDLES: "ielts_combine_bundles",
       RECAP: "ielts_score_recap",
       LOGS: "ielts_attempt_logs",
       EXCEL_CACHE: "ielts_students_excel_cache"
@@ -160,7 +162,8 @@
       { id: "def-l", title: "IELTS Listening CBT — Test 3", skill: "listening", duration: "30 Menit", file: "listening.html", custom: false },
       { id: "def-r", title: "IELTS Reading CBT — Test 3", skill: "reading", duration: "60 Menit", file: "reading.html", custom: false },
       { id: "def-w", title: "IELTS Writing CBT — Test 3", skill: "writing", duration: "60 Menit", file: "writing.html", custom: false },
-      { id: "def-s", title: "IELTS Speaking CBT — Test 3", skill: "speaking", duration: "14 Menit", file: "speaking.html", custom: false }
+      { id: "def-s", title: "IELTS Speaking CBT — Test 3", skill: "speaking", duration: "14 Menit", file: "speaking.html", custom: false },
+      { id: "def-c", title: "IELTS Full Mock Test (Combine)", skill: "combine", duration: "164 Menit", file: "combine.html", custom: false }
     ];
 
     let activeSkillFilter = "all";
@@ -238,7 +241,7 @@
 
     function setSkillFilter(skill) {
       activeSkillFilter = skill;
-      ["all", "listening", "reading", "writing", "speaking"].forEach(s => {
+      ["all", "listening", "reading", "writing", "speaking", "combine"].forEach(s => {
         document.getElementById(`pill-${s}`).className = s === skill
           ? "skill-pill-active text-xs font-bold px-3.5 py-1.5 rounded-full border transition"
           : "text-xs font-bold px-3.5 py-1.5 rounded-full border border-slate-300 bg-white text-slate-700 transition";
@@ -248,9 +251,11 @@
 
     function getMergedTests() {
       const localCustom = readJSON(KEYS.CUSTOM_TESTS, []).map(({ htmlCode, ...meta }) => meta);
+      const localBundles = readJSON(KEYS.COMBINE_BUNDLES, []);
       const map = new Map();
       defaultTests.forEach(t => map.set(normalizeHref(t.file).toLowerCase(), t));
       repoManifest.forEach(t => map.set(normalizeHref(t.file).toLowerCase(), { ...t, custom: true }));
+      localBundles.forEach(t => map.set(normalizeHref(t.file).toLowerCase(), { ...t, custom: true }));
       localCustom.forEach(t => map.set(normalizeHref(t.file).toLowerCase(), { ...t, custom: true }));
       return [...map.values()];
     }
@@ -268,7 +273,8 @@
         listening: "bg-sky-100 text-sky-800",
         reading: "bg-emerald-100 text-emerald-800",
         writing: "bg-amber-100 text-amber-800",
-        speaking: "bg-purple-100 text-purple-800"
+        speaking: "bg-purple-100 text-purple-800",
+        combine: "bg-indigo-100 text-indigo-800"
       };
       grid.innerHTML = all.map(t => {
         const allowed = canAccessSkill(pkg, t.skill);
@@ -313,8 +319,13 @@
 
       tbody.innerHTML = logs.length
         ? logs.map(l => {
-            const match = merged.find(m => m.id === l.testId) || merged.find(m => m.skill === l.skill);
-            const file = normalizeHref(match ? match.file : `${l.skill}.html`);
+            let file = `${l.skill}.html`;
+            if (l.sourceBundle) {
+              file = `combine.html?bundle=${encodeURIComponent(l.sourceBundle)}`;
+            } else {
+              const match = merged.find(m => m.id === l.testId) || merged.find(m => m.skill === l.skill);
+              file = normalizeHref(match ? match.file : file);
+            }
             return `
               <tr>
                 <td class="py-3 px-4 font-bold text-slate-900">${l.testTitle}</td>
@@ -337,7 +348,7 @@
     }
 
     window.addEventListener("storage", e => {
-      if ([KEYS.RECAP, KEYS.LOGS, KEYS.CUSTOM_TESTS, KEYS.MANIFEST_CACHE].includes(e.key)) {
+      if ([KEYS.RECAP, KEYS.LOGS, KEYS.CUSTOM_TESTS, KEYS.MANIFEST_CACHE, KEYS.COMBINE_BUNDLES].includes(e.key)) {
         repoManifest = readJSON(KEYS.MANIFEST_CACHE, []);
         renderPortal();
       }
