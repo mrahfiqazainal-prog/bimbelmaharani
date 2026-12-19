@@ -51,7 +51,7 @@
         <a href="index.html" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">&larr; Portal Siswa</a>
         <div>
           <span class="font-extrabold text-base sm:text-lg tracking-tight">IELTS<span class="text-amber-400">Admin</span></span>
-          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Sinkron Aktif</span>
+          <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Folder tests/ Aktif</span>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -106,7 +106,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Ringkasan &amp; Akses Cepat Tes</h2>
-            <p class="text-xs text-slate-500">Sinkron otomatis dengan <code>index.html</code> dan halaman CBT.</p>
+            <p class="text-xs text-slate-500">Sinkron otomatis dengan <code>index.html</code> dan folder <code>tests/</code>.</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openSpeakingEvalModal(studentsList[0]?.nama_siswa || '')" class="text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white px-4 py-2 rounded-xl">Nilai Speaking Guru</button>
@@ -140,7 +140,7 @@
             <div id="overviewRecentLogs" class="text-xs text-slate-600 space-y-2">Memuat...</div>
           </div>
           <div class="border border-slate-200 rounded-xl p-4 bg-slate-50">
-            <h3 class="font-bold text-sm text-slate-900 mb-2">Soal HTML Kustom</h3>
+            <h3 class="font-bold text-sm text-slate-900 mb-2">Soal HTML di tests/</h3>
             <div id="overviewCustomTests" class="text-xs text-slate-600 space-y-2">Memuat...</div>
           </div>
         </div>
@@ -233,12 +233,12 @@
         </div>
       </section>
 
-      <!-- PANEL 3: KELOLA SOAL HTML -->
+      <!-- PANEL 3: KELOLA SOAL HTML (FOLDER tests/ + AUTO-NUMBERING) -->
       <section id="panel-tests" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Input &amp; Kelola Soal HTML</h2>
-            <p class="text-xs text-slate-500">Tersinkron ke <code>index.html</code> dan bisa diunduh sebagai file <code>.html</code>.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Input &amp; Kelola Soal HTML (<code>tests/</code>)</h2>
+            <p class="text-xs text-slate-500">Auto-push ke folder <code>tests/</code> (<code>listening.html</code>, <code>listening1.html</code>, <code>listening2.html</code>, dst.) &amp; update <code>tests-manifest.json</code>.</p>
           </div>
           <button onclick="downloadManifestJSON()" class="text-xs font-bold bg-slate-800 text-white px-3.5 py-2 rounded-xl">Unduh tests-manifest.json</button>
         </div>
@@ -246,11 +246,11 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Judul Paket Tes</label>
-            <input type="text" id="testTitle" placeholder="IELTS Reading Test 4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input type="text" id="testTitle" placeholder="IELTS Listening Test 4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Modul Skill</label>
-            <select id="testSkill" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
+            <select id="testSkill" onchange="syncSuggestedFilename()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white font-semibold">
               <option value="listening">Listening</option>
               <option value="reading">Reading</option>
               <option value="writing">Writing</option>
@@ -258,8 +258,11 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama File HTML</label>
-            <input type="text" id="testFilename" placeholder="reading-test-4.html" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono" />
+            <label class="block text-xs font-bold text-slate-700 mb-1">Path File HTML (Otomatis)</label>
+            <div class="flex gap-1.5">
+              <input type="text" id="testFilename" placeholder="tests/listening1.html" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono bg-slate-50" />
+              <button type="button" onclick="syncSuggestedFilename()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold hover:bg-slate-100 shrink-0">Auto</button>
+            </div>
           </div>
         </div>
 
@@ -275,10 +278,20 @@
         </div>
 
         <div class="flex flex-wrap gap-2.5">
-          <button onclick="saveHtmlTest()" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">Simpan &amp; Sinkron</button>
-          <button onclick="downloadHtmlTest()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl">Unduh File .html</button>
-          <button onclick="togglePreviewBox()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl">Live Preview</button>
+          <button type="button" onclick="pushHtmlTestToGitHub()" id="pushHtmlGhBtn" class="bg-blue-900 hover:bg-blue-950 text-white font-bold text-xs sm:text-sm px-5 py-2.5 rounded-xl transition">
+            Upload &amp; Push ke tests/ (GitHub)
+          </button>
+          <button type="button" onclick="saveHtmlTest()" class="bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+            Simpan Cache Lokal
+          </button>
+          <button type="button" onclick="downloadHtmlTest()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+            Unduh .html
+          </button>
+          <button type="button" onclick="togglePreviewBox()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+            Live Preview
+          </button>
         </div>
+        <p id="htmlGhStatus" class="hidden text-xs font-semibold"></p>
 
         <div id="previewBox" class="hidden border border-slate-300 rounded-xl overflow-hidden bg-slate-100">
           <div class="bg-slate-800 text-slate-200 text-xs font-semibold px-4 py-2">Live Preview (Sandboxed)</div>
@@ -293,7 +306,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Rekapan Nilai Siswa</h2>
-            <p class="text-xs text-slate-500">Band score per siswa (terupdate otomatis untuk Listening/Reading/Writing, dan dinilai guru untuk Speaking).</p>
+            <p class="text-xs text-slate-500">Band score per siswa (Speaking dinilai guru).</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openSpeakingEvalModal()" class="text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white px-3.5 py-2 rounded-xl">Nilai Speaking</button>
@@ -422,47 +435,30 @@
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider text-purple-700 block">Examiner Only</span>
-          <h3 class="text-base font-extrabold text-slate-900">Penilaian IELTS Speaking (Test 3)</h3>
+          <h3 class="text-base font-extrabold text-slate-900">Penilaian IELTS Speaking</h3>
         </div>
         <button onclick="closeSpeakingEvalModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
       </div>
-
       <form onsubmit="saveSpeakingEvaluation(event)" class="space-y-3 text-sm">
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Pilih / Ketik Nama Siswa</label>
           <input list="speakingStudentOptions" id="spkStudentName" required placeholder="Nama siswa" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
           <datalist id="speakingStudentOptions"></datalist>
         </div>
-
         <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Fluency &amp; Coherence</label>
-            <input type="number" step="0.5" min="0" max="9" id="spkFC" value="7.0" oninput="previewSpeakingBand()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Lexical Resource</label>
-            <input type="number" step="0.5" min="0" max="9" id="spkLR" value="7.0" oninput="previewSpeakingBand()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Grammatical Range</label>
-            <input type="number" step="0.5" min="0" max="9" id="spkGRA" value="7.0" oninput="previewSpeakingBand()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Pronunciation</label>
-            <input type="number" step="0.5" min="0" max="9" id="spkPR" value="7.0" oninput="previewSpeakingBand()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
-          </div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Fluency &amp; Coherence</label><input type="number" step="0.5" min="0" max="9" id="spkFC" value="7.0" oninput="previewSpeakingBand()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Lexical Resource</label><input type="number" step="0.5" min="0" max="9" id="spkLR" value="7.0" oninput="previewSpeakingBand()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Grammatical Range</label><input type="number" step="0.5" min="0" max="9" id="spkGRA" value="7.0" oninput="previewSpeakingBand()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Pronunciation</label><input type="number" step="0.5" min="0" max="9" id="spkPR" value="7.0" oninput="previewSpeakingBand()" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" /></div>
         </div>
-
         <div class="bg-purple-50 border border-purple-200 rounded-xl px-4 py-2.5 flex items-center justify-between">
           <span class="text-xs font-bold text-purple-900">Band Speaking (Otomatis)</span>
           <span id="spkBandPreview" class="text-lg font-extrabold text-purple-950">7.0</span>
         </div>
-
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Examiner (Part 1, 2 &amp; 3)</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Catatan Examiner</label>
           <textarea id="spkNote" rows="2" placeholder="Evaluasi singkat untuk arsip guru..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
         </div>
-
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeSpeakingEvalModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Batal</button>
           <button type="submit" class="px-5 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold">Simpan Nilai Speaking</button>
@@ -474,6 +470,7 @@
   <script>
     const KEYS = {
       CUSTOM_TESTS: "ielts_custom_html_tests",
+      MANIFEST_CACHE: "ielts_manifest_cache",
       RECAP: "ielts_score_recap",
       LOGS: "ielts_attempt_logs",
       PASSCODE: "ielts_admin_passcode",
@@ -481,6 +478,8 @@
       EXCEL_SHEET: "ielts_students_excel_sheet",
       GH_CONFIG: "ielts_gh_config"
     };
+    const TESTS_DIR = "tests";
+    const MANIFEST_PATH = "tests-manifest.json";
     const DEFAULT_PASS = "ADMIN2026";
 
     let studentsList = [];
@@ -515,6 +514,7 @@
           ? "nav-active w-full text-left px-4 py-2.5 rounded-xl text-sm font-bold transition"
           : "w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition";
       });
+      if (name === "tests") syncSuggestedFilename();
       refreshAllAdmin();
     }
 
@@ -555,7 +555,7 @@
 
     async function loadExcelFromRepo() {
       try {
-        const res = await fetch("passwords.xlsx?v=" + Date.now());
+        const res = await fetch("passwords.xlsx?v=" + Date.now(), { cache: "no-store" });
         if (!res.ok) throw new Error();
         parseExcelArrayBuffer(await res.arrayBuffer(), "passwords.xlsx dari GitHub");
       } catch {
@@ -634,7 +634,7 @@
       `).join("");
     }
 
-    // ==================== GITHUB CONTENTS API PUSH ====================
+    // ==================== GITHUB CONTENTS API ====================
     (function loadGhConfig() {
       const saved = readJSON(KEYS.GH_CONFIG, {});
       document.getElementById("ghOwner").value = saved.owner || "";
@@ -652,55 +652,63 @@
       return btoa(binary);
     }
 
-    async function pushExcelToGitHub() {
+    function utf8ToBase64(str) {
+      return uint8ToBase64(new TextEncoder().encode(str));
+    }
+
+    function getGhConfigOrWarn() {
       const owner = document.getElementById("ghOwner").value.trim();
       const repo = document.getElementById("ghRepo").value.trim();
-      const path = document.getElementById("ghPath").value.trim() || "passwords.xlsx";
       const token = document.getElementById("ghToken").value.trim();
+      if (!owner || !repo || !token) return null;
+      return { owner, repo, token };
+    }
+
+    async function ghPutFile(gh, path, base64Content, message) {
+      const apiUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${path}`;
+      const headers = {
+        "Authorization": `Bearer ${gh.token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+      let sha;
+      const getRes = await fetch(apiUrl, { headers });
+      if (getRes.ok) sha = (await getRes.json()).sha;
+
+      const body = { message, content: base64Content };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body) });
+      if (!putRes.ok) {
+        const err = await putRes.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${putRes.status}`);
+      }
+    }
+
+    async function pushExcelToGitHub() {
+      const gh = getGhConfigOrWarn();
+      const path = document.getElementById("ghPath").value.trim() || "passwords.xlsx";
       const statusEl = document.getElementById("ghPushStatus");
       const btn = document.getElementById("pushGhBtn");
 
-      if (!owner || !repo || !token) {
+      if (!gh) {
         statusEl.textContent = "Lengkapi Username GitHub, Nama Repository, dan Token.";
         statusEl.className = "text-xs font-semibold text-red-600";
         statusEl.classList.remove("hidden");
         return;
       }
 
-      writeJSON(KEYS.GH_CONFIG, { owner, repo, path, token });
+      writeJSON(KEYS.GH_CONFIG, { ...gh, path });
       btn.disabled = true;
       btn.textContent = "Mengirim...";
       statusEl.classList.remove("hidden");
-      statusEl.textContent = "Menyiapkan file Excel...";
-      statusEl.className = "text-xs font-semibold text-blue-800";
 
       try {
         const ws = XLSX.utils.json_to_sheet(studentsList);
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, loadedSheetName || "Sheet1");
         const bytes = new Uint8Array(XLSX.write(wb, { bookType: "xlsx", type: "array" }));
-        const base64Content = uint8ToBase64(bytes);
-
-        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-        const headers = {
-          "Authorization": `Bearer ${token}`,
-          "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
-        };
-
-        let sha;
-        const getRes = await fetch(apiUrl, { headers });
-        if (getRes.ok) sha = (await getRes.json()).sha;
-
-        const body = { message: `Update ${path} (${studentsList.length} siswa) via Admin Panel`, content: base64Content };
-        if (sha) body.sha = sha;
-
-        const putRes = await fetch(apiUrl, { method: "PUT", headers, body: JSON.stringify(body) });
-        if (!putRes.ok) {
-          const errData = await putRes.json().catch(() => ({}));
-          throw new Error(errData.message || `HTTP ${putRes.status}`);
-        }
-
+        await ghPutFile(gh, path, uint8ToBase64(bytes), `Update ${path} (${studentsList.length} siswa) via Admin Panel`);
         statusEl.textContent = `Berhasil! ${path} diperbarui di GitHub (${studentsList.length} siswa).`;
         statusEl.className = "text-xs font-semibold text-emerald-700";
       } catch (err) {
@@ -712,14 +720,65 @@
       }
     }
 
-    // ==================== SOAL HTML ====================
+    // ==================== SOAL HTML (tests/ + AUTO-NUMBERING) ====================
+    function normalizeTestFilePath(filename) {
+      const clean = String(filename || "").trim().replace(/^\/+/, "").replace(/^tests\//i, "");
+      const base = clean || "test.html";
+      return `${TESTS_DIR}/${base.toLowerCase().endsWith(".html") ? base : `${base}.html`}`;
+    }
+
+    async function fetchRepoManifest(gh) {
+      const apiUrl = `https://api.github.com/repos/${gh.owner}/${gh.repo}/contents/${MANIFEST_PATH}`;
+      const headers = { "Authorization": `Bearer ${gh.token}`, "Accept": "application/vnd.github+json" };
+      const res = await fetch(apiUrl, { headers });
+      if (!res.ok) return readJSON(KEYS.MANIFEST_CACHE, []);
+      const data = await res.json();
+      const decoded = new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\n/g, "")), c => c.charCodeAt(0)));
+      const parsed = JSON.parse(decoded || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    }
+
+    function computeNextSkillFilename(skill, existingFiles = []) {
+      const base = String(skill || "listening").toLowerCase().trim();
+      const localFiles = readJSON(KEYS.CUSTOM_TESTS, []).map(t => normalizeTestFilePath(t.file).toLowerCase());
+      const remoteFiles = existingFiles.map(f => normalizeTestFilePath(f).toLowerCase());
+      const used = new Set([...localFiles, ...remoteFiles]);
+
+      const basePath = `${TESTS_DIR}/${base}.html`;
+      if (!used.has(basePath)) return basePath;
+
+      let idx = 1;
+      while (used.has(`${TESTS_DIR}/${base}${idx}.html`)) idx++;
+      return `${TESTS_DIR}/${base}${idx}.html`;
+    }
+
+    async function syncSuggestedFilename() {
+      const skill = document.getElementById("testSkill").value;
+      const input = document.getElementById("testFilename");
+      let remoteFiles = readJSON(KEYS.MANIFEST_CACHE, []).map(x => x.file);
+      const gh = getGhConfigOrWarn();
+      if (gh) {
+        try {
+          const items = await fetchRepoManifest(gh);
+          writeJSON(KEYS.MANIFEST_CACHE, items);
+          remoteFiles = items.map(x => x.file);
+        } catch {}
+      }
+      input.value = computeNextSkillFilename(skill, remoteFiles);
+    }
+
     function handleHtmlUpload(e) {
       const file = e.target.files[0];
       if (!file) return;
-      document.getElementById("testFilename").value = file.name;
-      if (!document.getElementById("testTitle").value) document.getElementById("testTitle").value = file.name.replace(/\.html?$/i, "");
+      if (!document.getElementById("testTitle").value) {
+        document.getElementById("testTitle").value = file.name.replace(/\.html?$/i, "");
+      }
       const reader = new FileReader();
-      reader.onload = () => { document.getElementById("testHtmlCode").value = reader.result; updateHtmlPreview(); };
+      reader.onload = () => {
+        document.getElementById("testHtmlCode").value = reader.result;
+        updateHtmlPreview();
+        if (!document.getElementById("testFilename").value.trim()) syncSuggestedFilename();
+      };
       reader.readAsText(file);
     }
 
@@ -736,32 +795,98 @@
       }
     }
 
+    async function pushHtmlTestToGitHub() {
+      const title = document.getElementById("testTitle").value.trim();
+      const skill = document.getElementById("testSkill").value;
+      const htmlCode = document.getElementById("testHtmlCode").value;
+      const statusEl = document.getElementById("htmlGhStatus");
+      const btn = document.getElementById("pushHtmlGhBtn");
+
+      if (!title || !htmlCode.trim()) {
+        statusEl.textContent = "Lengkapi Judul Paket Tes dan Kode/File HTML.";
+        statusEl.className = "text-xs font-semibold text-red-600";
+        statusEl.classList.remove("hidden");
+        return;
+      }
+
+      const gh = getGhConfigOrWarn();
+      if (!gh) {
+        statusEl.textContent = "Isi Username GitHub, Nama Repository, dan Token di tab Siswa & Excel.";
+        statusEl.className = "text-xs font-semibold text-red-600";
+        statusEl.classList.remove("hidden");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Mengupload...";
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = "Menyiapkan file di folder tests/...";
+      statusEl.className = "text-xs font-semibold text-blue-800";
+
+      try {
+        const manifestItems = await fetchRepoManifest(gh);
+        let filePath = document.getElementById("testFilename").value.trim();
+        filePath = filePath ? normalizeTestFilePath(filePath) : computeNextSkillFilename(skill, manifestItems.map(x => x.file));
+        document.getElementById("testFilename").value = filePath;
+
+        await ghPutFile(gh, filePath, utf8ToBase64(htmlCode), `Add ${filePath} via Admin CBT`);
+
+        const entry = {
+          id: "html-" + Date.now(),
+          title,
+          skill,
+          duration: "CBT Custom",
+          file: filePath,
+          custom: true,
+          updatedAt: new Date().toISOString()
+        };
+        const updatedManifest = manifestItems.filter(x => normalizeTestFilePath(x.file) !== filePath);
+        updatedManifest.push(entry);
+        await ghPutFile(gh, MANIFEST_PATH, utf8ToBase64(JSON.stringify(updatedManifest, null, 2)), `Update ${MANIFEST_PATH} with ${filePath}`);
+        writeJSON(KEYS.MANIFEST_CACHE, updatedManifest);
+
+        const localList = readJSON(KEYS.CUSTOM_TESTS, []).filter(x => normalizeTestFilePath(x.file) !== filePath);
+        localList.push({ ...entry, htmlCode });
+        writeJSON(KEYS.CUSTOM_TESTS, localList);
+
+        renderAdminCustomTests();
+        refreshKPIs();
+        statusEl.textContent = `Berhasil! Terupload ke ${filePath} dan ${MANIFEST_PATH} diperbarui.`;
+        statusEl.className = "text-xs font-semibold text-emerald-700";
+
+        document.getElementById("testFilename").value = computeNextSkillFilename(skill, updatedManifest.map(x => x.file));
+      } catch (err) {
+        statusEl.textContent = `Gagal upload: ${err.message}`;
+        statusEl.className = "text-xs font-semibold text-red-600";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Upload & Push ke tests/ (GitHub)";
+      }
+    }
+
     function saveHtmlTest() {
       const title = document.getElementById("testTitle").value.trim();
       const skill = document.getElementById("testSkill").value;
-      let file = document.getElementById("testFilename").value.trim();
+      const filePath = normalizeTestFilePath(document.getElementById("testFilename").value || skill);
       const htmlCode = document.getElementById("testHtmlCode").value;
-      if (!title || !file || !htmlCode.trim()) return alert("Lengkapi judul, nama file, dan kode HTML.");
-      if (!file.toLowerCase().endsWith(".html")) file += ".html";
-
-      const list = readJSON(KEYS.CUSTOM_TESTS, []);
-      list.push({ id: "html-" + Date.now(), title, skill, duration: "CBT Custom", file, htmlCode, custom: true });
+      if (!title || !htmlCode.trim()) return alert("Lengkapi judul dan kode HTML.");
+      const list = readJSON(KEYS.CUSTOM_TESTS, []).filter(x => normalizeTestFilePath(x.file) !== filePath);
+      list.push({ id: "html-" + Date.now(), title, skill, duration: "CBT Custom", file: filePath, htmlCode, custom: true });
       writeJSON(KEYS.CUSTOM_TESTS, list);
       renderAdminCustomTests();
       refreshKPIs();
-      alert("Tersimpan & tersinkron ke index.html.");
+      alert(`Tersimpan di cache lokal sebagai ${filePath}.`);
     }
 
     function downloadHtmlTest() {
-      let file = document.getElementById("testFilename").value.trim() || "soal-ielts.html";
-      if (!file.toLowerCase().endsWith(".html")) file += ".html";
+      const filePath = normalizeTestFilePath(document.getElementById("testFilename").value || "soal.html");
       const code = document.getElementById("testHtmlCode").value;
       if (!code.trim()) return alert("Kode HTML kosong.");
-      triggerDownload(file, code, "text/html;charset=utf-8;");
+      triggerDownload(filePath.split("/").pop(), code, "text/html;charset=utf-8;");
     }
 
     function downloadManifestJSON() {
-      const meta = readJSON(KEYS.CUSTOM_TESTS, []).map(({ htmlCode, ...rest }) => rest);
+      const meta = readJSON(KEYS.MANIFEST_CACHE, []);
       triggerDownload("tests-manifest.json", JSON.stringify(meta, null, 2), "application/json;charset=utf-8;");
     }
 
@@ -774,7 +899,7 @@
     function renderAdminCustomTests() {
       const list = readJSON(KEYS.CUSTOM_TESTS, []);
       document.getElementById("adminCustomTestsList").innerHTML = list.length
-        ? list.map(t => `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5"><div><span class="font-bold">${t.title}</span><span class="font-mono text-slate-500 ml-2">${t.file}</span></div><button onclick="deleteCustomTest('${t.id}')" class="text-red-600 font-bold hover:underline">Hapus</button></div>`).join("")
+        ? list.map(t => `<div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5"><div><span class="font-bold">${t.title}</span><span class="font-mono text-slate-500 ml-2">${normalizeTestFilePath(t.file)}</span></div><button onclick="deleteCustomTest('${t.id}')" class="text-red-600 font-bold hover:underline">Hapus</button></div>`).join("")
         : `<p class="text-slate-400">Belum ada soal HTML kustom.</p>`;
     }
 
@@ -800,22 +925,17 @@
       document.getElementById("speakingEvalModal").classList.remove("hidden");
     }
 
-    function closeSpeakingEvalModal() {
-      document.getElementById("speakingEvalModal").classList.add("hidden");
-    }
+    function closeSpeakingEvalModal() { document.getElementById("speakingEvalModal").classList.add("hidden"); }
 
     function computeSpeakingBand() {
       const vals = ["spkFC", "spkLR", "spkGRA", "spkPR"].map(id => {
         const v = parseFloat(document.getElementById(id).value);
         return isNaN(v) ? 0 : Math.min(9, Math.max(0, v));
       });
-      const avg = vals.reduce((a, b) => a + b, 0) / 4;
-      return (Math.round(avg * 2) / 2).toFixed(1);
+      return (Math.round((vals.reduce((a, b) => a + b, 0) / 4) * 2) / 2).toFixed(1);
     }
 
-    function previewSpeakingBand() {
-      document.getElementById("spkBandPreview").textContent = computeSpeakingBand();
-    }
+    function previewSpeakingBand() { document.getElementById("spkBandPreview").textContent = computeSpeakingBand(); }
 
     function saveSpeakingEvaluation(e) {
       e.preventDefault();
@@ -828,32 +948,20 @@
       const logs = readJSON(KEYS.LOGS, []);
       const attempt = logs.filter(x => x.nama.toLowerCase() === nama.toLowerCase() && x.skill === "speaking").length + 1;
       logs.unshift({
-        id: "att-" + Date.now(),
-        nama,
-        testId: "def-s",
-        testTitle: "IELTS Speaking CBT — Test 3",
-        skill: "speaking",
-        attempt,
-        bandScore: bandStr,
-        rawScore: "-",
-        maxScore: "-",
-        evaluatedBy: "Guru / Examiner",
-        note,
-        submittedAt: now
+        id: "att-" + Date.now(), nama, testId: "def-s", testTitle: "IELTS Speaking CBT — Test 3",
+        skill: "speaking", attempt, bandScore: bandStr, rawScore: "-", maxScore: "-",
+        evaluatedBy: "Guru / Examiner", note, submittedAt: now
       });
       writeJSON(KEYS.LOGS, logs);
 
       const recap = readJSON(KEYS.RECAP, []);
       const idx = recap.findIndex(r => r.nama.toLowerCase() === nama.toLowerCase());
-      const cur = idx >= 0 ? { ...recap[idx] } : {
-        nama, listening: "-", reading: "-", writing: "-", speaking: "-", overall: "-", attemptsCount: 0
-      };
+      const cur = idx >= 0 ? { ...recap[idx] } : { nama, listening: "-", reading: "-", writing: "-", speaking: "-", overall: "-", attemptsCount: 0 };
       cur.speaking = bandStr;
       cur.overall = calcOverall(cur.listening, cur.reading, cur.writing, cur.speaking);
       cur.attemptsCount = (parseInt(cur.attemptsCount, 10) || 0) + 1;
       cur.updatedAt = now;
-      if (idx >= 0) recap[idx] = cur;
-      else recap.unshift(cur);
+      if (idx >= 0) recap[idx] = cur; else recap.unshift(cur);
       writeJSON(KEYS.RECAP, recap);
 
       closeSpeakingEvalModal();
@@ -875,8 +983,8 @@
         : `<p class="text-slate-400">Belum ada submit.</p>`;
 
       document.getElementById("overviewCustomTests").innerHTML = customTests.length
-        ? customTests.slice(0, 5).map(t => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${t.title}</span><span class="font-mono text-[11px]">${t.file}</span></div>`).join("")
-        : `<p class="text-slate-400">Belum ada soal HTML kustom.</p>`;
+        ? customTests.slice(0, 5).map(t => `<div class="flex justify-between bg-white px-3 py-2 rounded-lg border border-slate-200"><span class="font-bold text-slate-800">${t.title}</span><span class="font-mono text-[11px]">${normalizeTestFilePath(t.file)}</span></div>`).join("")
+        : `<p class="text-slate-400">Belum ada soal HTML di tests/.</p>`;
     }
 
     function renderScoresTable() {
@@ -1026,11 +1134,12 @@
       } else {
         loadExcelFromRepo();
       }
+      syncSuggestedFilename();
       refreshAllAdmin();
     }
 
     window.addEventListener("storage", e => {
-      if ([KEYS.CUSTOM_TESTS, KEYS.RECAP, KEYS.LOGS, KEYS.EXCEL_CACHE].includes(e.key)) {
+      if ([KEYS.CUSTOM_TESTS, KEYS.RECAP, KEYS.LOGS, KEYS.EXCEL_CACHE, KEYS.MANIFEST_CACHE].includes(e.key)) {
         if (e.key === KEYS.EXCEL_CACHE) studentsList = readJSON(KEYS.EXCEL_CACHE, []);
         refreshAllAdmin();
       }
