@@ -3,225 +3,390 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IELTS Combine Mock Test</title>
+  <title>IELTS Combine Mock Test — IELTS CBT Center</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; }
+    .skill-tab-active {
+      background-color: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
+    }
+    .skill-tab-done::after {
+      content: " ✓";
+      font-weight: 800;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-100 text-slate-900">
-  <header class="bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30 border-b border-slate-800">
-    <div class="flex items-center gap-3">
-      <a href="index.html" data-action="dashboard" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition">
-        &larr; Dashboard
-      </a>
-      <div>
-        <h1 id="cmbTitle" class="font-extrabold text-sm leading-tight">IELTS Full Mock Test (Combine)</h1>
-        <p id="cmbModeBadge" class="text-[11px] text-indigo-300 font-semibold">Tipe 1: Template</p>
+<body class="min-h-screen bg-slate-100 text-slate-900 flex flex-col">
+
+  <!-- Topbar -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 border-b border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <a href="index.html" class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition shrink-0">
+          &larr; Landing
+        </a>
+        <div class="truncate">
+          <h1 id="combineTitle" class="font-extrabold text-sm sm:text-base tracking-tight truncate">
+            IELTS Full Mock Test (Combine)
+          </h1>
+          <p id="combineMeta" class="text-[11px] text-slate-300 truncate">
+            Memuat paket bundle...
+          </p>
+        </div>
       </div>
-    </div>
 
-    <div class="flex flex-wrap items-center gap-1.5" id="cmbTabs">
-      <button type="button" id="tab-cmb-listening" data-skill="listening" onclick="loadSec('listening')"
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold transition">
-        <span>1. Listening</span>
-        <span id="badge-listening" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono text-sky-100">Belum</span>
-      </button>
-
-      <button type="button" id="tab-cmb-reading" data-skill="reading" onclick="loadSec('reading')"
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold transition">
-        <span>2. Reading</span>
-        <span id="badge-reading" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono text-emerald-100">Belum</span>
-      </button>
-
-      <button type="button" id="tab-cmb-writing" data-skill="writing" onclick="loadSec('writing')"
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-bold transition">
-        <span>3. Writing</span>
-        <span id="badge-writing" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono text-amber-50">Belum</span>
-      </button>
-
-      <button type="button" id="tab-cmb-speaking" data-skill="speaking" onclick="loadSec('speaking')"
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-xs font-bold transition">
-        <span>4. Speaking</span>
-        <span id="badge-speaking" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono text-purple-100">Menunggu Guru</span>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="studentBadge" class="hidden sm:inline-block text-xs font-semibold bg-blue-950 text-blue-200 border border-blue-800 px-3 py-1.5 rounded-lg">
+          Mode Tamu
+        </span>
+        <div class="text-xs font-mono font-bold bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-lg text-amber-300">
+          <span id="combineTimer">00:00:00</span>
+        </div>
+        <button type="button" onclick="openBundlePickerModal()" class="text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg transition">
+          Ganti Paket
+        </button>
+        <button type="button" onclick="openSubmitBandModal()" class="text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg transition">
+          Selesai &amp; Catat
+        </button>
+      </div>
     </div>
   </header>
 
-  <iframe id="cmbFrame" class="flex-1 w-full bg-white border-0 min-h-[calc(100vh-64px)]" src="listening.html"></iframe>
+  <!-- Skill Tabs Bar -->
+  <div class="bg-white border-b border-slate-200 sticky top-16 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div id="skillTabs" class="flex flex-wrap gap-1.5" role="tablist">
+        <button type="button" data-skill="listening" onclick="switchSkill('listening')" class="skill-tab-active text-xs sm:text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition">
+          1. Listening
+        </button>
+        <button type="button" data-skill="reading" onclick="switchSkill('reading')" class="bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition">
+          2. Reading
+        </button>
+        <button type="button" data-skill="writing" onclick="switchSkill('writing')" class="bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition">
+          3. Writing
+        </button>
+        <button type="button" data-skill="speaking" onclick="switchSkill('speaking')" class="bg-white text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition">
+          4. Speaking
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs">
+        <span id="activeSectionPath" class="font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+          listening.html
+        </span>
+        <button type="button" onclick="markCurrentDoneAndNext()" class="font-bold text-blue-900 hover:underline">
+          Tandai Selesai &amp; Lanjut &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stage Iframes per Skill -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-3">
+    <div id="bundleAlert" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold rounded-xl px-4 py-2.5"></div>
+
+    <div class="relative flex-1 min-h-[72vh] bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <iframe id="frame-listening" data-skill="listening" title="IELTS Listening Section" class="w-full h-[76vh] border-0 block" loading="eager"></iframe>
+      <iframe id="frame-reading" data-skill="reading" title="IELTS Reading Section" class="w-full h-[76vh] border-0 hidden" loading="lazy"></iframe>
+      <iframe id="frame-writing" data-skill="writing" title="IELTS Writing Section" class="w-full h-[76vh] border-0 hidden" loading="lazy"></iframe>
+      <iframe id="frame-speaking" data-skill="speaking" title="IELTS Speaking Section" class="w-full h-[76vh] border-0 hidden" loading="lazy"></iframe>
+    </div>
+  </main>
+
+  <!-- Modal Ganti Paket Bundle -->
+  <div id="bundleModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-extrabold text-slate-900">Pilih Paket Combine</h2>
+        <button type="button" onclick="closeBundlePickerModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <div id="bundleListContainer" class="space-y-2 max-h-80 overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <!-- Modal Catat Band Combine -->
+  <div id="submitBandModal" class="hidden fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-base font-extrabold text-slate-900">Simpan Hasil Combine ke Rekap</h2>
+        <button type="button" onclick="closeSubmitBandModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form onsubmit="saveCombineAttempt(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa</label>
+          <input type="text" id="cmbStudentName" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Listening</label><input type="number" step="0.5" min="0" max="9" id="cmbBandL" placeholder="7.0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Reading</label><input type="number" step="0.5" min="0" max="9" id="cmbBandR" placeholder="7.0" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Writing</label><input type="number" step="0.5" min="0" max="9" id="cmbBandW" placeholder="6.5" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+          <div><label class="block text-xs font-bold text-slate-600 mb-1">Speaking</label><input type="number" step="0.5" min="0" max="9" id="cmbBandS" placeholder="-" class="w-full px-3 py-2 rounded-xl border border-slate-300" /></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeSubmitBandModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script>
-    const KEYS = {
-      MANIFEST_CACHE: "ielts_manifest_cache",
-      COMBINE_BUNDLES: "ielts_combine_bundles",
-      RECAP: "ielts_score_recap",
-      LOGS: "ielts_attempt_logs",
-      COMBINE_PROGRESS: "ielts_combine_progress"
-    };
-    const COMBINE_SKILLS = ["listening", "reading", "writing", "speaking"];
-
-    function readJSON(key, fallback = []) {
-      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
-      catch { return fallback; }
-    }
-    function writeJSON(key, val) {
-      localStorage.setItem(key, JSON.stringify(val));
-    }
-
-    const params = new URLSearchParams(location.search);
-    const bundleId = params.get("bundle") || "default-combine";
-    const manifest = readJSON(KEYS.MANIFEST_CACHE, []);
-    const localBundles = readJSON(KEYS.COMBINE_BUNDLES, []);
-    const pkg = [...localBundles, ...manifest].find(x => x.id === bundleId);
-
-    const sections = (pkg && pkg.sections) || {
+    const SKILLS = ["listening", "reading", "writing", "speaking"];
+    const DEFAULT_SECTIONS = {
       listening: "listening.html",
       reading: "reading.html",
       writing: "writing.html",
       speaking: "speaking.html"
     };
+    const KEYS = {
+      BUNDLES: "ielts_combine_bundles",
+      CUSTOM_TESTS: "ielts_custom_html_tests",
+      RECAP: "ielts_score_recap",
+      LOGS: "ielts_attempt_logs"
+    };
 
-    if (pkg) {
-      document.getElementById("cmbTitle").textContent = pkg.title || "IELTS Full Mock Test (Combine)";
-      document.getElementById("cmbModeBadge").textContent =
-        pkg.combineType === "bundle" ? "Tipe 2: Gabungan Soal Pilihan" : "Tipe 1: Template";
+    let activeBundle = null;
+    let activeSkill = "listening";
+    const completedSkills = new Set();
+    const loadedFrames = new Set();
+    let elapsedSeconds = 0;
+
+    function readJSON(key, fallback = []) {
+      try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
+      catch { return fallback; }
     }
 
-    let activeCombineSkill = "listening";
-
-    function getCombineProgressKey() {
-      const nama = (sessionStorage.getItem("ielts_student_name") || "Siswa IELTS").trim().toLowerCase();
-      return `${nama}::${bundleId}`;
+    function writeJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
     }
 
-    function getTeacherSpeakingBand() {
-      const nama = (sessionStorage.getItem("ielts_student_name") || "Siswa IELTS").trim().toLowerCase();
-      const recap = readJSON(KEYS.RECAP, []);
-      const row = recap.find(r => String(r.nama || "").toLowerCase() === nama);
-      return row && row.speaking && row.speaking !== "-" ? String(row.speaking) : null;
+    function resolveBundle() {
+      const params = new URLSearchParams(window.location.search);
+      const bundleId = params.get("bundle");
+      const bundles = readJSON(KEYS.BUNDLES, []);
+
+      if (bundleId) {
+        const found = bundles.find(b => b.id === bundleId);
+        if (found) return found;
+      }
+      if (bundles.length) return bundles[0];
+
+      return {
+        id: "default-combine",
+        title: "IELTS Full Mock Test (Default)",
+        duration: "164 Menit",
+        combineType: "template",
+        sections: { ...DEFAULT_SECTIONS }
+      };
     }
 
-    function roundToHalfBand(avg) {
-      return (Math.round(avg * 2) / 2).toFixed(1);
+    function buildSectionSrc(skill, rawPath) {
+      const path = (rawPath || DEFAULT_SECTIONS[skill] || `${skill}.html`).trim();
+      const customTests = readJSON(KEYS.CUSTOM_TESTS, []);
+      const matchedCustom = customTests.find(
+        t => String(t.file || "").toLowerCase() === path.toLowerCase() && t.htmlCode
+      );
+
+      // Jika soal HTML hanya ada di cache lokal (belum di-push ke repo), render via Blob URL
+      if (matchedCustom && matchedCustom.htmlCode && window.location.protocol === "file:") {
+        const blob = new Blob([matchedCustom.htmlCode], { type: "text/html;charset=utf-8" });
+        return URL.createObjectURL(blob);
+      }
+
+      const sep = path.includes("?") ? "&" : "?";
+      return `${path}${sep}skill=${encodeURIComponent(skill)}&embed=combine`;
     }
 
-    function calcOverallBand(recapRow) {
-      const vals = COMBINE_SKILLS
-        .map(k => parseFloat(recapRow[k]))
-        .filter(n => !isNaN(n) && n >= 0 && n <= 9);
-      if (!vals.length) return "-";
-      return roundToHalfBand(vals.reduce((a, b) => a + b, 0) / vals.length);
+    function mountIframe(skill, forceReload = false) {
+      const iframe = document.getElementById(`frame-${skill}`);
+      if (!iframe) return;
+
+      const sections = (activeBundle && activeBundle.sections) || DEFAULT_SECTIONS;
+      const rawPath = sections[skill] || DEFAULT_SECTIONS[skill];
+
+      if (!loadedFrames.has(skill) || forceReload) {
+        iframe.src = buildSectionSrc(skill, rawPath);
+        loadedFrames.add(skill);
+      }
     }
 
-    function renderCombineProgressBadges() {
-      const progressMap = readJSON(KEYS.COMBINE_PROGRESS, {});
-      const bundleProgress = progressMap[getCombineProgressKey()] || {};
-      const teacherSpeaking = getTeacherSpeakingBand();
+    function switchSkill(skill) {
+      if (!SKILLS.includes(skill)) return;
+      activeSkill = skill;
 
-      COMBINE_SKILLS.forEach(skill => {
-        const tabEl = document.getElementById(`tab-cmb-${skill}`);
-        const badgeEl = document.getElementById(`badge-${skill}`);
-        if (!tabEl || !badgeEl) return;
-
-        const isActive = activeCombineSkill === skill;
-        tabEl.classList.toggle("ring-2", isActive);
-        tabEl.classList.toggle("ring-amber-300", isActive);
-        tabEl.classList.toggle("ring-offset-2", isActive);
-        tabEl.classList.toggle("ring-offset-slate-900", isActive);
-
-        const entry = bundleProgress[skill];
-        const band = entry?.bandScore || (skill === "speaking" ? teacherSpeaking : null);
-
-        if (band) {
-          badgeEl.textContent = skill === "speaking" && !entry?.bandScore ? `Guru ${band}` : `Band ${band}`;
-          badgeEl.className = "px-1.5 py-0.5 rounded bg-emerald-400 text-slate-950 text-[10px] font-extrabold font-mono";
-          badgeEl.title = entry?.submittedAt ? `Selesai: ${entry.submittedAt}` : "Nilai tersedia";
-        } else if (skill === "speaking") {
-          badgeEl.textContent = "Menunggu Guru";
-          badgeEl.className = "px-1.5 py-0.5 rounded bg-white/15 text-purple-100 text-[10px] font-semibold font-mono";
-          badgeEl.title = "Speaking dinilai oleh guru di Admin Dashboard";
-        } else {
-          badgeEl.textContent = "Belum";
-          badgeEl.className = "px-1.5 py-0.5 rounded bg-black/25 text-white/80 text-[10px] font-mono";
-          badgeEl.title = "Belum dikerjakan";
+      SKILLS.forEach(s => {
+        const frame = document.getElementById(`frame-${s}`);
+        const tab = document.querySelector(`#skillTabs button[data-skill="${s}"]`);
+        if (frame) frame.classList.toggle("hidden", s !== skill);
+        if (tab) {
+          const isDone = completedSkills.has(s);
+          tab.className = s === skill
+            ? `skill-tab-active ${isDone ? "skill-tab-done" : ""} text-xs sm:text-sm font-bold px-4 py-2 rounded-xl border transition`
+            : `bg-white text-slate-700 hover:bg-slate-50 ${isDone ? "skill-tab-done" : ""} text-xs sm:text-sm font-bold px-4 py-2 rounded-xl border border-slate-300 transition`;
         }
       });
+
+      mountIframe(skill, false);
+
+      const sections = (activeBundle && activeBundle.sections) || DEFAULT_SECTIONS;
+      document.getElementById("activeSectionPath").textContent = sections[skill] || DEFAULT_SECTIONS[skill];
     }
 
-    function recordSkillScoreFromCombine(data) {
-      const nama = (sessionStorage.getItem("ielts_student_name") || "Siswa IELTS").trim();
-      const skill = String(data.skill || "").toLowerCase();
-      if (!["listening", "reading", "writing"].includes(skill)) return;
+    function markCurrentDoneAndNext() {
+      completedSkills.add(activeSkill);
+      const idx = SKILLS.indexOf(activeSkill);
+      const nextSkill = SKILLS[(idx + 1) % SKILLS.length];
+      switchSkill(nextSkill);
+    }
 
-      const parsedBand = parseFloat(data.bandScore);
-      if (isNaN(parsedBand) || parsedBand < 0 || parsedBand > 9) return;
-      const bandStr = parsedBand.toFixed(1);
+    function renderBundleHeader() {
+      activeBundle = resolveBundle();
+      window.IELTS_ACTIVE_BUNDLE = activeBundle;
+      window.COMBINE_SECTIONS = activeBundle.sections || DEFAULT_SECTIONS;
 
-      const bundleTitle = document.getElementById("cmbTitle")?.textContent?.trim() || "IELTS Combine";
-      const submittedAt = data.submittedAt || new Date().toLocaleString("id-ID");
+      document.getElementById("combineTitle").textContent = activeBundle.title || "IELTS Full Mock Test";
+      const secs = activeBundle.sections || DEFAULT_SECTIONS;
+      document.getElementById("combineMeta").textContent =
+        `Durasi: ${activeBundle.duration || "164 Menit"} • L: ${secs.listening || "listening.html"} • R: ${secs.reading || "reading.html"}`;
+
+      const alertEl = document.getElementById("bundleAlert");
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("bundle") && !readJSON(KEYS.BUNDLES, []).some(b => b.id === params.get("bundle"))) {
+        alertEl.textContent = `Bundle "${params.get("bundle")}" tidak ditemukan di cache browser ini. Menggunakan paket fallback.`;
+        alertEl.classList.remove("hidden");
+      } else {
+        alertEl.classList.add("hidden");
+      }
+
+      loadedFrames.clear();
+      switchSkill(activeSkill);
+    }
+
+    function openBundlePickerModal() {
+      const bundles = readJSON(KEYS.BUNDLES, []);
+      const container = document.getElementById("bundleListContainer");
+      const items = bundles.length ? bundles : [resolveBundle()];
+
+      container.innerHTML = items.map(b => {
+        const secs = b.sections || DEFAULT_SECTIONS;
+        return `
+          <button type="button" onclick="selectBundle('${b.id}')" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-blue-900 bg-slate-50 transition space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-900">${b.title}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">${b.duration || "164 Menit"}</span>
+            </div>
+            <p class="text-[11px] font-mono text-slate-500 truncate">
+              L: ${secs.listening || "-"} | R: ${secs.reading || "-"} | W: ${secs.writing || "-"} | S: ${secs.speaking || "-"}
+            </p>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("bundleModal").classList.remove("hidden");
+    }
+
+    function closeBundlePickerModal() {
+      document.getElementById("bundleModal").classList.add("hidden");
+    }
+
+    function selectBundle(id) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("bundle", id);
+      window.history.replaceState({}, "", url.toString());
+      closeBundlePickerModal();
+      completedSkills.clear();
+      renderBundleHeader();
+    }
+
+    function openSubmitBandModal() {
+      let studentName = "Siswa";
+      try { studentName = sessionStorage.getItem("ielts_student_name") || "Siswa"; } catch {}
+      document.getElementById("cmbStudentName").value = studentName;
+      document.getElementById("submitBandModal").classList.remove("hidden");
+    }
+
+    function closeSubmitBandModal() {
+      document.getElementById("submitBandModal").classList.add("hidden");
+    }
+
+    function calcOverall(l, r, w, s) {
+      const nums = [l, r, w, s].map(v => parseFloat(v)).filter(n => !isNaN(n) && n >= 0 && n <= 9);
+      if (!nums.length) return "-";
+      return (Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 2) / 2).toFixed(1);
+    }
+
+    function saveCombineAttempt(e) {
+      e.preventDefault();
+      const nama = document.getElementById("cmbStudentName").value.trim();
+      const fmt = id => {
+        const v = document.getElementById(id).value.trim();
+        return v === "" ? "-" : parseFloat(v).toFixed(1);
+      };
+      const l = fmt("cmbBandL");
+      const r = fmt("cmbBandR");
+      const w = fmt("cmbBandW");
+      const s = fmt("cmbBandS");
+      const overall = calcOverall(l, r, w, s);
+      const now = new Date().toLocaleString("id-ID");
 
       const logs = readJSON(KEYS.LOGS, []);
-      const attempt = logs.filter(l => l.nama.toLowerCase() === nama.toLowerCase() && l.skill === skill).length + 1;
+      const attempt = logs.filter(x => x.nama.toLowerCase() === nama.toLowerCase() && x.skill === "combine").length + 1;
       logs.unshift({
-        id: "att-" + Date.now() + "-" + skill,
+        id: "cmb-att-" + Date.now(),
         nama,
-        testId: data.testId || bundleId,
-        testTitle: `${bundleTitle} — ${data.testTitle || skill.toUpperCase()}`,
-        skill,
-        sourceBundle: bundleId,
+        testId: activeBundle?.id || "combine",
+        testTitle: activeBundle?.title || "IELTS Full Mock Test",
+        skill: "combine",
         attempt,
-        bandScore: bandStr,
-        rawScore: data.rawScore ?? "-",
-        maxScore: data.maxScore ?? "-",
-        submittedAt
+        bandScore: overall,
+        submittedAt: now
       });
       writeJSON(KEYS.LOGS, logs);
 
       const recap = readJSON(KEYS.RECAP, []);
-      const idx = recap.findIndex(r => r.nama.toLowerCase() === nama.toLowerCase());
-      const current = idx >= 0
+      const idx = recap.findIndex(x => x.nama.toLowerCase() === nama.toLowerCase());
+      const cur = idx >= 0
         ? { ...recap[idx] }
         : { nama, listening: "-", reading: "-", writing: "-", speaking: "-", overall: "-", attemptsCount: 0 };
+      if (l !== "-") cur.listening = l;
+      if (r !== "-") cur.reading = r;
+      if (w !== "-") cur.writing = w;
+      if (s !== "-") cur.speaking = s;
+      cur.overall = calcOverall(cur.listening, cur.reading, cur.writing, cur.speaking);
+      cur.attemptsCount = (parseInt(cur.attemptsCount, 10) || 0) + 1;
+      cur.updatedAt = now;
 
-      current[skill] = bandStr;
-      current.overall = calcOverallBand(current);
-      current.attemptsCount = (parseInt(current.attemptsCount, 10) || 0) + 1;
-      current.updatedAt = submittedAt;
-
-      if (idx >= 0) recap[idx] = current;
-      else recap.unshift(current);
+      if (idx >= 0) recap[idx] = cur;
+      else recap.unshift(cur);
       writeJSON(KEYS.RECAP, recap);
 
-      const progressMap = readJSON(KEYS.COMBINE_PROGRESS, {});
-      const key = getCombineProgressKey();
-      progressMap[key] = { ...(progressMap[key] || {}), [skill]: { bandScore: bandStr, submittedAt } };
-      writeJSON(KEYS.COMBINE_PROGRESS, progressMap);
-
-      renderCombineProgressBadges();
+      closeSubmitBandModal();
+      alert(`Hasil Combine untuk ${nama} tersimpan (Overall: ${overall}).`);
     }
 
-    window.addEventListener("message", (event) => {
-      if (event.origin !== window.location.origin) return;
-      const payload = event.data;
-      if (!payload || payload.type !== "IELTS_CBT_SCORE") return;
-      recordSkillScoreFromCombine(payload);
-    });
+    // Timer berjalan
+    setInterval(() => {
+      elapsedSeconds += 1;
+      const h = String(Math.floor(elapsedSeconds / 3600)).padStart(2, "0");
+      const m = String(Math.floor((elapsedSeconds % 3600) / 60)).padStart(2, "0");
+      const s = String(elapsedSeconds % 60).padStart(2, "0");
+      document.getElementById("combineTimer").textContent = `${h}:${m}:${s}`;
+    }, 1000);
 
-    window.addEventListener("storage", (e) => {
-      if (e.key === KEYS.COMBINE_PROGRESS || e.key === KEYS.RECAP) {
-        renderCombineProgressBadges();
+    // Init badge siswa
+    try {
+      const name = sessionStorage.getItem("ielts_student_name");
+      if (name) {
+        const badge = document.getElementById("studentBadge");
+        badge.textContent = `Siswa: ${name}`;
       }
-    });
+    } catch {}
 
-    function loadSec(skill) {
-      activeCombineSkill = skill;
-      document.getElementById("cmbFrame").src = sections[skill] || `${skill}.html`;
-      renderCombineProgressBadges();
-    }
-
-    loadSec("listening");
+    renderBundleHeader();
   </script>
 </body>
 </html>
